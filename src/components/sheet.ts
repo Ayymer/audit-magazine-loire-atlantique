@@ -140,7 +140,7 @@ export class SheetController {
           <dd>${escapeHtml(commune.delegation)}</dd>
           <dt>Articles citant la commune</dt>
           <dd>${fmtInt(commune.mentions)}</dd>
-          <dt>Articles en sujet principal</dt>
+          <dt>Articles avec cette commune comme ancre principale</dt>
           <dd>${fmtInt(commune.primary)}</dd>
         </dl>
 
@@ -164,7 +164,7 @@ export class SheetController {
                 <button type="button" class="sheet-article-item" data-sheet-article="${escapeHtml(a.id)}">
                   <span class="sheet-article-meta">
                     <span>${escapeHtml(a.issue)} · ${escapeHtml(a.parution)} · ${escapeHtml(a.rubrique)}</span>
-                    ${a.primaryCode === commune.code ? `<span class="badge badge-olive">Principal</span>` : ''}
+                    ${a.primaryCode === commune.code ? `<span class="badge badge-olive">Ancre principale</span>` : ''}
                   </span>
                   <span class="sheet-article-title">${escapeHtml(a.title)}</span>
                 </button>

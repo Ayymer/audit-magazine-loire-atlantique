@@ -123,7 +123,7 @@ export function renderTerritoiresView(
         ${extraStroke ? `style="${extraStroke}"` : ''}
         tabindex="0"
         role="button"
-        aria-label="${escapeHtml(c.name)} (${escapeHtml(c.delegation)}) : ${c.isZero ? 'aucune mention détectée' : `${fmtInt(c.mentions)} citations`}"
+        aria-label="${escapeHtml(c.name)} (${escapeHtml(c.delegation)}) : ${c.isZero ? 'aucune mention détectée' : `${fmtInt(c.mentions)} citation${c.mentions === 1 ? '' : 's'}`}"
       />`;
     })
     .join('');
@@ -231,7 +231,7 @@ export function renderTerritoiresView(
                 <span class="map-summary-val">${fmtInt(activeZero)}</span>
               </div>
               <div class="map-summary-item">
-                <span class="map-summary-label">Habitants sans mention détectée</span>
+                <span class="map-summary-label">Population des communes sans mention</span>
                 <span class="map-summary-val">${fmtInt(activeZeroPop)}</span>
               </div>
             </div>
@@ -300,7 +300,7 @@ export function renderTerritoiresView(
                     ${sortHeader('Commune', 'top', 'name', state.topSortKey, state.topSortDir, false)}
                     ${sortHeader('Délégation', 'top', 'delegation', state.topSortKey, state.topSortDir, false)}
                     ${sortHeader('Citations', 'top', 'mentions', state.topSortKey, state.topSortDir, true)}
-                    ${sortHeader('Sujet principal', 'top', 'primary', state.topSortKey, state.topSortDir, true)}
+                    ${sortHeader('Ancre principale', 'top', 'primary', state.topSortKey, state.topSortDir, true)}
                     ${sortHeader('Population', 'top', 'population', state.topSortKey, state.topSortDir, true)}
                   </tr>
                 </thead>
@@ -443,7 +443,7 @@ export function renderTerritoiresView(
       <div class="tooltip-grid">
         <span class="tooltip-key">Population</span><span class="tooltip-val">${fmtInt(c.population)} hab.</span>
         <span class="tooltip-key">Citations (4 ans)</span><span class="tooltip-val">${c.isZero ? '0 (zone blanche)' : fmtInt(c.mentions)}</span>
-        <span class="tooltip-key">Sujet principal</span><span class="tooltip-val">${fmtInt(c.primary)}</span>
+        <span class="tooltip-key">Ancre principale</span><span class="tooltip-val">${fmtInt(c.primary)}</span>
       </div>
     `;
 

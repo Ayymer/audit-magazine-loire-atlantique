@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Observatoire du magazine Loire-Atlantique (20 numéros · #176 à #195)</title>
+    <meta
+      name="description"
+      content="Audit éditorial et territorial complet sur 4 ans du magazine Loire-Atlantique : 20 numéros (#176 à #195), 1 153 articles géolocalisés, couverture des 207 communes, 960 pages analysées par formats, rubriques et thématiques."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="Observatoire du magazine Loire-Atlantique (20 numéros · #176 à #195)" />
+    <meta
+      property="og:description"
+      content="Restitution éditoriale et territoriale de 4 années du magazine Loire-Atlantique : 65,7 % d'articles géolocalisés, 169 communes couvertes sur 207, 38 zones blanches et 960 pages analysées."
+    />
+    <meta property="og:url" content="https://ayymer.github.io/audit-magazine-loire-atlantique/" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('audit-la-theme');
+          if (saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (_e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot-loading" role="status" aria-live="polite">
+        Chargement des données de l'observatoire…
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

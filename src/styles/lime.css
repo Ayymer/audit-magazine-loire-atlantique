@@ -1629,6 +1629,15 @@ a {
   color: var(--fg);
 }
 
+.footer-credits {
+  flex-basis: 100%;
+  max-width: 78ch;
+  margin: 0;
+  line-height: 1.55;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
 /* Inline source notes & methodology components */
 .inline-source-note {
   margin: 14px 0 0;

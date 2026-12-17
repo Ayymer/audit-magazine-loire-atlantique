@@ -155,6 +155,9 @@ async function boot(): Promise<void> {
             Carte prototype en ligne
           </a>
         </div>
+        <p class="footer-credits">
+          Réalisation, audit et restitution : <a class="footer-link" href="https://aymericfremont.com" target="_blank" rel="noopener noreferrer">Aymeric Fremont</a> · Projet mené dans le cadre de l'<a class="footer-link" href="https://www.lecolededesign.com/" target="_blank" rel="noopener noreferrer">École de design Nantes Atlantique</a>. Contenu du magazine <em>Loire-Atlantique</em> : droits réservés à ses auteurs et éditeurs.
+        </p>
       </div>
     </footer>
   `;

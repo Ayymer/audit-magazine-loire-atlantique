@@ -125,7 +125,7 @@ export class SheetController {
       .sort((a, b) => b.issueNumber - a.issueNumber);
 
     const statusBadge = commune.isZero
-      ? `<span class="badge badge-warn">Zone blanche · 0 article sur 4 ans</span>`
+      ? `<span class="badge badge-warn">Zone blanche · aucune mention détectée</span>`
       : `<span class="badge badge-olive">${fmtInt(commune.mentions)} citation${commune.mentions > 1 ? 's' : ''}</span>`;
 
     this.drawer.innerHTML = `
@@ -148,9 +148,9 @@ export class SheetController {
           commune.isZero
             ? `
           <div class="sheet-section">
-            <h4 class="sheet-section-label">Absence de couverture (20 numéros)</h4>
+            <h4 class="sheet-section-label">Aucune mention détectée (20 numéros)</h4>
             <p class="sheet-excerpt">
-              ${escapeHtml(commune.name)} fait partie des ${fmtInt(this.data.meta.communesZero)} communes de Loire-Atlantique qui n'ont été citées dans aucun article entre le n° 176 (novembre 2022) et le n° 195 (décembre 2026).
+              ${escapeHtml(commune.name)} fait partie des ${fmtInt(this.data.meta.communesZero)} communes de Loire-Atlantique sans mention détectée entre le n° 176 (novembre 2022) et le n° 195 (décembre 2026).
             </p>
           </div>
         `

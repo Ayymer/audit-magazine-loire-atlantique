@@ -2,7 +2,10 @@ import type { AuditData } from '../types';
 import { escapeHtml, fmtInt, fmtPages, fmtPct, ICONS } from '../utils/format';
 
 export function renderMethodologieView(container: HTMLElement, data: AuditData): void {
-  const { meta, sources } = data;
+  const { meta, sources, geoSummary } = data;
+  const publicDatasets = sources.datasets.filter((d) => d.id !== 'macro-audit');
+  const delegScopeCount = geoSummary.scopes.find((s) => s.id === 'delegation')?.count ?? 0;
+  const deptScopeCount = geoSummary.scopes.find((s) => s.id === 'departemental')?.count ?? 0;
   const daisyIssues = sources.issues.filter((i) => i.daisyZipUrl);
   const pdfOnlyIssues = sources.issues.filter((i) => !i.daisyZipUrl);
   const daisyCounts = daisyIssues.map((i) => i.geoArticles);
@@ -82,9 +85,9 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
   container.innerHTML = `
     <section class="view-hero">
       <div class="hero-stat-block">
-        <h2 class="hero-figure">${fmtInt(sources.datasets.length)} sources officielles</h2>
+        <h2 class="hero-figure">${fmtInt(publicDatasets.length)} sources publiques</h2>
         <p class="hero-lead">
-          Chaque chiffre présenté dans cet observatoire est directement traçable jusqu'aux archives officielles du Département de Loire-Atlantique, aux populations légales INSEE 2023 et aux contours administratifs IGN / Etalab.
+          Chaque chiffre présenté dans cet observatoire s'appuie sur ${fmtInt(publicDatasets.length)} sources publiques de référence et le tableur d'audit consolidé : archives officielles du Département de Loire-Atlantique, populations de référence INSEE 2023 et contours administratifs IGN / Etalab.
         </p>
       </div>
       <div class="hero-inline-facts">
@@ -103,7 +106,7 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
         <div class="section-heading">
           <h3 class="section-title">Sources des données et provenance des populations</h3>
           <p class="section-subtitle">
-            Les effectifs d'habitants affichés dans l'observatoire (<strong>${fmtInt(meta.totalPopulation)}</strong> habitants au total en Loire-Atlantique, dont <strong>${fmtInt(meta.zeroPopulation)}</strong> habitants dans les <strong>${fmtInt(meta.communesZero)}</strong> zones blanches) proviennent exclusivement de la source officielle <strong>${escapeHtml(meta.populationSource)}</strong>.
+            Les effectifs d'habitants affichés dans l'observatoire (<strong>${fmtInt(meta.totalPopulation)}</strong> habitants au total en Loire-Atlantique, dont <strong>${fmtInt(meta.zeroPopulation)}</strong> habitants dans les <strong>${fmtInt(meta.communesZero)}</strong> communes sans mention détectée) proviennent exclusivement de la source officielle <strong>${escapeHtml(meta.populationSource)}</strong>.
           </p>
         </div>
       </div>
@@ -180,7 +183,7 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
         <div class="section-heading">
           <h3 class="section-title">Protocole de géolocalisation et désambiguïsation</h3>
           <p class="section-subtitle">
-            Règles appliquées pour relier chaque article aux ${fmtInt(meta.communesTotal)} communes de Loire-Atlantique sans faux positifs.
+            Règles appliquées pour relier chaque article aux ${fmtInt(meta.communesTotal)} communes de Loire-Atlantique tout en limitant les faux positifs sur les noms ambigus.
           </p>
         </div>
       </div>
@@ -190,7 +193,10 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
           <h4 class="callout-title">Appariement communal et hiérarchie d'ancrage</h4>
           <ul class="method-list">
             <li>
-              <strong>Détection en texte intégral :</strong> recherche sur les <strong>${fmtInt(meta.communesTotal)}</strong> noms officiels INSEE, enrichie des communes déléguées et lieux emblématiques rattachés à leur commune actuelle (par exemple Ancenis vers Ancenis-Saint-Géréon, Varades vers Loireauxence, Île Dumet vers Piriac-sur-Mer).
+              <strong>Normalisation préalable du texte :</strong> avant détection, les ligatures (œ/oe), les accents, les contractions d'articles (au, aux, du, des) et les césures typographiques InDesign en fin de ligne sont normalisés, et les bandeaux de délégation de la rubrique <em>Près de chez vous</em> sont écartés pour ne pas sur-attribuer les chefs-lieux.
+            </li>
+            <li>
+              <strong>Détection en texte intégral :</strong> recherche sur les <strong>${fmtInt(meta.communesTotal)}</strong> noms officiels INSEE, enrichie des communes déléguées et lieux emblématiques rattachés à leur commune actuelle (par exemple Ancenis vers Ancenis-Saint-Géréon, Varades vers Loireauxence, Île Dumet vers Piriac-sur-Mer, Garenne Lemot vers Gétigné). Le record <em>${escapeHtml(meta.maxMultiArticle.issue)} · ${escapeHtml(meta.maxMultiArticle.title)}</em> (<strong>${fmtInt(meta.maxMultiArticle.count)}</strong> communes) inclut ainsi des correspondances par lieu ou alias et non 19 noms de communes littéraux.
             </li>
             <li>
               <strong>Ancre principale :</strong> lorsqu'un article cite plusieurs communes, une commune majeure est désignée comme ancre principale selon la hiérarchie éditoriale (titre, chapeau puis corps de texte).
@@ -199,7 +205,7 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
               <strong>Gestion multi-communes (${fmtInt(meta.multiCommuneCount)} articles · ${fmtPct(meta.multiCommunePct)}) :</strong> un seul repère est placé sur l'ancre principale tandis que tous les polygones liés sont surlignés simultanément sur la carte, sans dupliquer les épingles.
             </li>
             <li>
-              <strong>Repli délégation ou départemental :</strong> en l'absence de commune citée, l'article est classé au niveau de sa délégation (<strong>22</strong> articles) ou en portée départementale Tout le 44 (<strong>373</strong> articles).
+              <strong>Repli délégation ou départemental :</strong> en l'absence de commune détectée, l'article est classé au niveau de sa délégation (<strong>${fmtInt(delegScopeCount)}</strong> articles) ou en portée départementale Tout le 44 (<strong>${fmtInt(deptScopeCount)}</strong> articles).
             </li>
           </ul>
         </div>

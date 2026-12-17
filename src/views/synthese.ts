@@ -123,7 +123,7 @@ export function renderSyntheseView(
             <rect x="0" y="3" width="${((pctWidth / 100) * 240).toFixed(1)}" height="8" rx="4" fill="var(--accent-line)" />
           </svg>
           <span class="ranked-metric-primary">${fmtPct(r.geolocPct)}</span>
-          <span class="ranked-metric-secondary">${fmtInt(r.geoloc)} / ${fmtInt(r.total)}</span>
+          <span class="ranked-metric-secondary">${fmtInt(r.geolocCount)} / ${fmtInt(r.total)}</span>
         </button>
       `;
     })
@@ -141,7 +141,7 @@ export function renderSyntheseView(
             <rect x="0" y="3" width="${w.toFixed(1)}" height="8" rx="4" fill="var(--fg)" />
           </svg>
           <span class="ranked-metric-primary">${fmtInt(b.count)}</span>
-          <span class="ranked-metric-secondary">${fmtPct(b.pctMulti)}</span>
+          <span class="ranked-metric-secondary">${fmtPct(b.pct)}</span>
         </div>
       `;
     })
@@ -216,7 +216,7 @@ export function renderSyntheseView(
                 <span class="scope-swatch" style="background-color: ${s.color};"></span>
                 <span>
                   <span class="scope-name">${escapeHtml(s.label)}</span>
-                  <span class="scope-sub">${escapeHtml(s.mapMode)}</span>
+                  <span class="scope-sub">${escapeHtml(s.placement)}</span>
                 </span>
                 <span class="scope-count">${fmtInt(s.count)}</span>
                 <span class="scope-pct">${fmtPct(s.pct)}</span>
@@ -304,9 +304,9 @@ export function renderSyntheseView(
           </p>
           <p class="callout-text">
             Les articles sans ancrage communal direct (${fmtInt(
-              geoSummary.scopes.find((s) => s.id === 'departemental')?.count ?? 373
+              geoSummary.scopes.find((s) => s.id === 'departemental')?.count ?? 0
             )} sujets départementaux et ${fmtInt(
-              geoSummary.scopes.find((s) => s.id === 'delegation')?.count ?? 22
+              geoSummary.scopes.find((s) => s.id === 'delegation')?.count ?? 0
             )} sujets à l'échelle d'une délégation) restent accessibles dans la base en ligne sans encombrer la carte.
           </p>
           <div>
@@ -348,7 +348,7 @@ export function renderSyntheseView(
       if (el instanceof SVGElement) {
         tooltip.show(
           `<div class="tooltip-title">${escapeHtml(scope.label)}</div>
-           <div class="tooltip-meta">${escapeHtml(scope.mapMode)}</div>
+           <div class="tooltip-meta">${escapeHtml(scope.placement)}</div>
            <div class="tooltip-grid">
              <span class="tooltip-key">Articles</span><span class="tooltip-val">${fmtInt(scope.count)}</span>
              <span class="tooltip-key">Part du total</span><span class="tooltip-val">${fmtPct(scope.pct)}</span>

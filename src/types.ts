@@ -34,14 +34,14 @@ export interface ScopeSummary {
   label: string;
   count: number;
   pct: number;
-  mapMode: string;
+  placement: string;
 }
 
 export interface MultiBucket {
+  id: string;
   label: string;
   count: number;
-  pctMulti: number;
-  pctAll: number;
+  pct: number;
 }
 
 export interface IssueGeoSummary {
@@ -61,12 +61,10 @@ export interface IssueGeoSummary {
 export interface RubriqueGeoSummary {
   rubrique: string;
   total: number;
-  geoloc: number;
-  geolocPct: number;
   unique: number;
   multi: number;
-  delegation: number;
-  departemental: number;
+  geolocCount: number;
+  geolocPct: number;
 }
 
 export interface DelegationSummary {
@@ -76,9 +74,8 @@ export interface DelegationSummary {
   communesCovered: number;
   communesZero: number;
   coveragePct: number;
-  articlesMentioning: number;
-  articlesPrimary: number;
-  zeroPop: number;
+  zeroPopulation: number;
+  articles: number;
 }
 
 export interface TopCommune {

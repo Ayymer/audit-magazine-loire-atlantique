@@ -123,7 +123,7 @@ export function renderTerritoiresView(
         ${extraStroke ? `style="${extraStroke}"` : ''}
         tabindex="0"
         role="button"
-        aria-label="${escapeHtml(c.name)} (${escapeHtml(c.delegation)}) : ${c.isZero ? 'zone blanche, 0 article' : `${fmtInt(c.mentions)} citations`}"
+        aria-label="${escapeHtml(c.name)} (${escapeHtml(c.delegation)}) : ${c.isZero ? 'aucune mention détectée' : `${fmtInt(c.mentions)} citations`}"
       />`;
     })
     .join('');
@@ -131,14 +131,14 @@ export function renderTerritoiresView(
   const legendHtml =
     state.mapMode === 'density'
       ? `
-        <div class="map-legend-row"><span class="map-legend-left"><span class="map-swatch" style="background: var(--map-0);"></span>0 article (zone blanche)</span><span>${fmtInt(bucketCounts.zero)}</span></div>
+        <div class="map-legend-row"><span class="map-legend-left"><span class="map-swatch" style="background: var(--map-0);"></span>Aucune mention détectée</span><span>${fmtInt(bucketCounts.zero)}</span></div>
         <div class="map-legend-row"><span class="map-legend-left"><span class="map-swatch" style="background: var(--map-1);"></span>1 à 2 citations</span><span>${fmtInt(bucketCounts.b1)}</span></div>
         <div class="map-legend-row"><span class="map-legend-left"><span class="map-swatch" style="background: var(--map-2);"></span>3 à 5 citations</span><span>${fmtInt(bucketCounts.b2)}</span></div>
         <div class="map-legend-row"><span class="map-legend-left"><span class="map-swatch" style="background: var(--map-3);"></span>6 à 14 citations</span><span>${fmtInt(bucketCounts.b3)}</span></div>
         <div class="map-legend-row"><span class="map-legend-left"><span class="map-swatch" style="background: var(--map-4);"></span>15 citations et plus</span><span>${fmtInt(bucketCounts.b4)}</span></div>
       `
       : `
-        <div class="map-legend-row"><span class="map-legend-left"><span class="map-swatch" style="background: var(--warn-tint); border-color: var(--warn);"></span>Zone blanche (0 article)</span><span>${fmtInt(activeZero)}</span></div>
+        <div class="map-legend-row"><span class="map-legend-left"><span class="map-swatch" style="background: var(--warn-tint); border-color: var(--warn);"></span>Aucune mention détectée</span><span>${fmtInt(activeZero)}</span></div>
         <div class="map-legend-row"><span class="map-legend-left"><span class="map-swatch" style="background: var(--surface-2);"></span>Commune couverte (1+)</span><span>${fmtInt(activeCovered)}</span></div>
       `;
 
@@ -155,7 +155,7 @@ export function renderTerritoiresView(
       <div class="hero-stat-block">
         <h2 class="hero-figure">${fmtInt(meta.communesCovered)} / ${fmtInt(meta.communesTotal)}</h2>
         <p class="hero-lead">
-          Communes de Loire-Atlantique citées au moins une fois sur 4 ans (<strong>${fmtPct(meta.communesCoveredPct)}</strong>). À l'inverse, <strong>${fmtInt(meta.communesZero)}</strong> communes restent sans aucun article (<strong>${fmtPct(meta.communesZeroPct)}</strong>), représentant <strong>${fmtInt(meta.zeroPopulation)}</strong> habitants.
+          Communes de Loire-Atlantique citées au moins une fois sur 4 ans (<strong>${fmtPct(meta.communesCoveredPct)}</strong>). À l'inverse, <strong>${fmtInt(meta.communesZero)}</strong> communes ne comptent aucune mention détectée (<strong>${fmtPct(meta.communesZeroPct)}</strong>), représentant <strong>${fmtInt(meta.zeroPopulation)}</strong> habitants.
         </p>
         <p class="inline-source-note">
           Populations communales : INSEE, populations de référence 2023 en vigueur au 1er janvier 2026 via geo.api.gouv.fr (${fmtInt(meta.totalPopulation)} habitants au total) · <a href="#methodologie">Méthodologie et sources</a>
@@ -231,7 +231,7 @@ export function renderTerritoiresView(
                 <span class="map-summary-val">${fmtInt(activeZero)}</span>
               </div>
               <div class="map-summary-item">
-                <span class="map-summary-label">Habitants sans article</span>
+                <span class="map-summary-label">Habitants sans mention détectée</span>
                 <span class="map-summary-val">${fmtInt(activeZeroPop)}</span>
               </div>
             </div>
@@ -257,9 +257,8 @@ export function renderTerritoiresView(
                 ${sortHeader('Couvertes', 'deleg', 'communesCovered', state.delegSortKey, state.delegSortDir, true)}
                 ${sortHeader('Zones blanches', 'deleg', 'communesZero', state.delegSortKey, state.delegSortDir, true)}
                 ${sortHeader('Couverture', 'deleg', 'coveragePct', state.delegSortKey, state.delegSortDir, true)}
-                ${sortHeader('Pop. zone blanche', 'deleg', 'zeroPop', state.delegSortKey, state.delegSortDir, true)}
-                ${sortHeader('Articles citant', 'deleg', 'articlesMentioning', state.delegSortKey, state.delegSortDir, true)}
-                ${sortHeader('Sujet principal', 'deleg', 'articlesPrimary', state.delegSortKey, state.delegSortDir, true)}
+                ${sortHeader('Pop. sans mention', 'deleg', 'zeroPopulation', state.delegSortKey, state.delegSortDir, true)}
+                ${sortHeader('Articles citant', 'deleg', 'articles', state.delegSortKey, state.delegSortDir, true)}
               </tr>
             </thead>
             <tbody>
@@ -272,9 +271,8 @@ export function renderTerritoiresView(
                   <td class="num">${fmtInt(d.communesCovered)}</td>
                   <td class="num">${d.communesZero > 0 ? `<span class="badge badge-warn">${fmtInt(d.communesZero)}</span>` : fmtInt(0)}</td>
                   <td class="num">${fmtPct(d.coveragePct)}</td>
-                  <td class="num">${fmtInt(d.zeroPop)}</td>
-                  <td class="num">${fmtInt(d.articlesMentioning)}</td>
-                  <td class="num">${fmtInt(d.articlesPrimary)}</td>
+                  <td class="num">${fmtInt(d.zeroPopulation)}</td>
+                  <td class="num">${fmtInt(d.articles)}</td>
                 </tr>
               `
                 )
@@ -330,7 +328,7 @@ export function renderTerritoiresView(
           <div class="section-header">
             <div class="section-heading">
               <h3 class="section-title">Les ${fmtInt(meta.communesZero)} zones blanches</h3>
-              <p class="section-subtitle">Communes sans aucune citation sur les 20 numéros (${fmtInt(meta.zeroPopulation)} habitants).</p>
+              <p class="section-subtitle">Communes sans mention détectée sur les 20 numéros (${fmtInt(meta.zeroPopulation)} habitants).</p>
             </div>
           </div>
           <div class="table-shell">

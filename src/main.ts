@@ -231,6 +231,8 @@ async function boot(): Promise<void> {
       case 'synthese':
         renderSyntheseView(viewRoot, data, {
           openBaseGeo,
+          openBaseEditorial,
+          navigateView: navigate,
           openSheet: (payload) => sheet.open(payload),
         });
         break;

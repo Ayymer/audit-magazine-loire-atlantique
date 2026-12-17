@@ -1,29 +1,140 @@
-import type { AuditData, GeoFilters, ScopeId, SheetPayload } from '../types';
-import { escapeHtml, fmtInt, fmtPct, ICONS, scopeColorVar } from '../utils/format';
+import type {
+  AuditData,
+  EditorialFilters,
+  GeoFilters,
+  ScopeId,
+  SheetPayload,
+  ViewId,
+} from '../types';
+import { escapeHtml, fmtInt, fmtPages, fmtPct, ICONS, scopeColorVar } from '../utils/format';
 import { getTooltip } from '../components/tooltip';
 
 export interface SyntheseActions {
   openBaseGeo: (filters: Partial<GeoFilters>) => void;
+  openBaseEditorial: (filters: Partial<EditorialFilters>) => void;
+  navigateView: (view: ViewId) => void;
   openSheet: (payload: SheetPayload) => void;
 }
 
-type RubriqueSort = 'pct' | 'total';
+type ThemeMetric = 'pages' | 'count';
+let themeMetric: ThemeMetric = 'pages';
 
-let rubriqueSort: RubriqueSort = 'pct';
+const FORMAT_STYLE: Record<string, { bg: string; fg: string; border?: string }> = {
+  Long: { bg: 'var(--fg)', fg: 'var(--fg-inverse)' },
+  Moyen: { bg: 'var(--accent-line)', fg: '#ffffff' },
+  Brève: { bg: 'var(--control)', fg: '#ffffff' },
+  Court: { bg: 'var(--page)', fg: 'var(--fg)', border: 'var(--line-strong)' },
+  Autopromo: { bg: 'var(--surface-3)', fg: 'var(--fg-2)' },
+  Repère: { bg: 'var(--surface-2)', fg: 'var(--fg-2)' },
+};
+
+const KEY_RUBRIQUES = [
+  {
+    name: 'Grand Dossier',
+    note: 'Articles de fond reliés autour d’un thème central ; structure la moitié de la lecture longue.',
+  },
+  {
+    name: 'Près de chez vous',
+    note: 'Premier réservoir d’entrées (brèves locales) : idéal pour la recherche par commune.',
+  },
+  {
+    name: 'En images',
+    note: 'Reportages photo pleine page : exige une mise en page mobile respectant l’ordre et les légendes.',
+  },
+  {
+    name: 'La BD',
+    note: 'Format narratif récurrent (5 pages par numéro) à préserver tel quel en lecture numérique.',
+  },
+];
+
+function renderStackedFormatBar(
+  rows: AuditData['editorialSummary']['byFormat'],
+  mode: 'pagePct' | 'countPct'
+): string {
+  return rows
+    .map((f) => {
+      const pct = f[mode];
+      const st = FORMAT_STYLE[f.label] ?? { bg: 'var(--surface-3)', fg: 'var(--fg)' };
+      const labelText =
+        pct >= 20 ? `${escapeHtml(f.label)} · ${fmtPct(pct)}` : pct >= 11 ? fmtPct(pct) : '';
+      const borderStyle = st.border ? `box-shadow: inset 0 0 0 1px ${st.border};` : '';
+      return `
+        <button
+          type="button"
+          class="format-seg"
+          data-open-format="${escapeHtml(f.label)}"
+          style="width: ${pct.toFixed(2)}%; background-color: ${st.bg}; color: ${st.fg}; ${borderStyle}"
+          aria-label="${escapeHtml(f.label)} : ${fmtPct(f.pagePct)} des pages (${fmtPages(f.pages)} p.), ${fmtPct(f.countPct)} des entrées (${fmtInt(f.count)})"
+        >
+          ${labelText ? `<span class="format-seg-label">${labelText}</span>` : ''}
+        </button>
+      `;
+    })
+    .join('');
+}
 
 export function renderSyntheseView(
   container: HTMLElement,
   data: AuditData,
   actions: SyntheseActions
 ): void {
-  const { meta, geoSummary } = data;
-  const presDeChezVous = geoSummary.byRubrique.find((r) => r.rubrique === 'Près de chez vous');
-  const pdcvPct = presDeChezVous ? (presDeChezVous.total / meta.geoArticleCount) * 100 : 30.4;
+  const { meta, geoSummary, editorialSummary } = data;
+  const longFmt = editorialSummary.byFormat.find((f) => f.label === 'Long');
+  const breveFmt = editorialSummary.byFormat.find((f) => f.label === 'Brève');
+  const departementalScope = geoSummary.scopes.find((s) => s.id === 'departemental');
   const recordArticle = data.geoArticles.find(
     (a) => a.issue === meta.maxMultiArticle.issue && a.communeCount === meta.maxMultiArticle.count
   );
 
-  // Donut geometry
+  // Format breakdown ordered by pages desc for consistent visual reading across both bars
+  const formatsOrdered = [...editorialSummary.byFormat].sort((a, b) => b.pages - a.pages);
+
+  // Key rubriques enriched with editorialSummary numbers
+  const rubriqueMap = new Map(editorialSummary.byRubrique.map((r) => [r.label, r]));
+  const keyRubriquesHtml = KEY_RUBRIQUES.map((item) => {
+    const row = rubriqueMap.get(item.name);
+    if (!row) return '';
+    return `
+      <button type="button" class="pillar-row" data-open-ed-rubrique="${escapeHtml(item.name)}">
+        <span class="pillar-row-top">
+          <span class="pillar-row-title">${escapeHtml(item.name)}</span>
+          <span class="pillar-row-meta">${fmtInt(row.count)} entrées · ${fmtPages(row.pages)} p. (${fmtPct(row.pagePct)})</span>
+        </span>
+        <span class="pillar-row-note">${escapeHtml(item.note)}</span>
+      </button>
+    `;
+  }).join('');
+
+  // Top 6 editorial themes
+  const sortedThemes = [...editorialSummary.byTheme].sort((a, b) =>
+    themeMetric === 'pages' ? b.pages - a.pages : b.count - a.count
+  );
+  const topThemes = sortedThemes.slice(0, 6);
+  const maxThemeVal = Math.max(
+    ...topThemes.map((t) => (themeMetric === 'pages' ? t.pagePct : t.count)),
+    1
+  );
+  const topThemesHtml = topThemes
+    .map((t) => {
+      const val = themeMetric === 'pages' ? t.pagePct : t.count;
+      const w = (val / maxThemeVal) * 240;
+      const primary = themeMetric === 'pages' ? fmtPct(t.pagePct) : fmtInt(t.count);
+      const secondary = themeMetric === 'pages' ? `${fmtPages(t.pages)} p.` : fmtPct(t.countPct);
+      return `
+        <button type="button" class="ranked-row" data-open-theme="${escapeHtml(t.label)}">
+          <span class="ranked-label" title="${escapeHtml(t.label)}">${escapeHtml(t.label)}</span>
+          <svg class="ranked-bar-svg" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y="3" width="240" height="8" rx="4" fill="var(--surface-3)" />
+            <rect x="0" y="3" width="${w.toFixed(1)}" height="8" rx="4" fill="var(--accent-line)" />
+          </svg>
+          <span class="ranked-metric-primary">${primary}</span>
+          <span class="ranked-metric-secondary">${secondary}</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  // Geographic donut geometry
   const radius = 86;
   const circumference = 2 * Math.PI * radius;
   let offsetAcc = 0;
@@ -105,125 +216,197 @@ export function renderSyntheseView(
     })
     .join('');
 
-  // Sorted rubriques
-  const sortedRubriques = [...geoSummary.byRubrique].sort((a, b) =>
-    rubriqueSort === 'pct'
-      ? b.geolocPct - a.geolocPct || b.total - a.total
-      : b.total - a.total || b.geolocPct - a.geolocPct
-  );
-
-  const rubriquesHtml = sortedRubriques
-    .map((r) => {
-      const pctWidth = Math.max(0, Math.min(100, r.geolocPct));
-      return `
-        <button type="button" class="ranked-row" data-rubrique="${escapeHtml(r.rubrique)}">
-          <span class="ranked-label" title="${escapeHtml(r.rubrique)}">${escapeHtml(r.rubrique)}</span>
-          <svg class="ranked-bar-svg" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true">
-            <rect x="0" y="3" width="240" height="8" rx="4" fill="var(--surface-3)" />
-            <rect x="0" y="3" width="${((pctWidth / 100) * 240).toFixed(1)}" height="8" rx="4" fill="var(--accent-line)" />
-          </svg>
-          <span class="ranked-metric-primary">${fmtPct(r.geolocPct)}</span>
-          <span class="ranked-metric-secondary">${fmtInt(r.geolocCount)} / ${fmtInt(r.total)}</span>
-        </button>
-      `;
-    })
-    .join('');
-
-  const maxMultiBucket = Math.max(...geoSummary.multiBuckets.map((b) => b.count), 1);
-  const multiBucketsHtml = geoSummary.multiBuckets
-    .map((b) => {
-      const w = (b.count / maxMultiBucket) * 200;
-      return `
-        <div class="ranked-row ranked-row-static">
-          <span class="ranked-label">${escapeHtml(b.label)}</span>
-          <svg class="ranked-bar-svg" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-            <rect x="0" y="3" width="200" height="8" rx="4" fill="var(--surface-3)" />
-            <rect x="0" y="3" width="${w.toFixed(1)}" height="8" rx="4" fill="var(--fg)" />
-          </svg>
-          <span class="ranked-metric-primary">${fmtInt(b.count)}</span>
-          <span class="ranked-metric-secondary">${fmtPct(b.pct)}</span>
-        </div>
-      `;
-    })
-    .join('');
-
   container.innerHTML = `
     <section class="view-hero">
       <div class="hero-stat-block">
-        <h2 class="hero-figure">${fmtPct(meta.geolocalizedPct)}</h2>
+        <h2 class="hero-figure">${fmtPages(meta.totalPages)} pages · ${fmtInt(meta.issueCount)} numéros</h2>
         <p class="hero-lead">
-          Des articles du magazine citent au moins une commune de Loire-Atlantique (<strong>${fmtInt(meta.geolocalizedCount)}</strong> sur <strong>${fmtInt(meta.geoArticleCount)}</strong>), soit plus du double de l'impression donnée par la seule rubrique <em>Près de chez vous</em> (<strong>${fmtPct(pdcvPct)}</strong>).
+          Quatre ans de magazine départemental (${escapeHtml(meta.issueRange)}, ${escapeHtml(meta.period)}) analysés sous deux angles complémentaires : sa <strong>fabrique éditoriale</strong> (<strong>${fmtPct(longFmt?.pagePct ?? 46.5)}</strong> des pages en formats longs, <strong>${fmtInt(breveFmt?.count ?? 410)}</strong> brèves, <strong>${fmtInt(editorialSummary.byTheme.length)}</strong> thématiques) et son <strong>ancrage territorial</strong> (<strong>${fmtPct(meta.geolocalizedPct)}</strong> des <strong>${fmtInt(meta.geoArticleCount)}</strong> articles citent au moins une commune, <strong>${fmtPct(departementalScope?.pct ?? 30)}</strong> concernent tout le 44).
         </p>
       </div>
       <div class="hero-inline-facts">
-        <span class="hero-fact"><span class="hero-fact-val">${fmtInt(meta.issueCount)}</span> numéros (${escapeHtml(meta.issueRange)})</span>
+        <span class="hero-fact"><span class="hero-fact-val">${fmtInt(meta.editorialEntryCount)}</span> entrées éditoriales</span>
         <span class="hero-fact-sep" aria-hidden="true"></span>
-        <span class="hero-fact"><span class="hero-fact-val">${fmtInt(meta.communesCovered)} / ${fmtInt(meta.communesTotal)}</span> communes couvertes (${fmtPct(meta.communesCoveredPct)})</span>
+        <span class="hero-fact"><span class="hero-fact-val">${fmtPct(longFmt?.pagePct ?? 46.5)}</span> de pagination en formats longs</span>
         <span class="hero-fact-sep" aria-hidden="true"></span>
-        <span class="hero-fact"><span class="hero-fact-val">${fmtInt(meta.multiCommuneCount)}</span> articles multi-communes (${fmtPct(meta.multiCommunePct)})</span>
+        <span class="hero-fact"><span class="hero-fact-val">${fmtPct(meta.geolocalizedPct)}</span> d'articles localisés (${fmtInt(meta.geolocalizedCount)} / ${fmtInt(meta.geoArticleCount)})</span>
         <span class="hero-fact-sep" aria-hidden="true"></span>
-        <span class="hero-fact"><span class="hero-fact-val">${fmtInt(meta.totalPages)}</span> pages analysées</span>
+        <span class="hero-fact"><span class="hero-fact-val">${fmtInt(meta.communesCovered)} / ${fmtInt(meta.communesTotal)}</span> communes couvertes</span>
       </div>
     </section>
 
     <section class="section">
       <div class="section-header">
         <div class="section-heading">
-          <h3 class="section-title">Répartition géographique globale</h3>
-          <p class="section-subtitle">Cliquez sur une catégorie pour explorer les articles correspondants dans la base complète.</p>
+          <h3 class="section-title">Anatomie éditoriale : ${fmtInt(breveFmt?.count ?? 410)} brèves pour ${fmtInt(longFmt?.count ?? 214)} formats longs</h3>
+          <p class="section-subtitle">Les formats longs occupent près de la moitié des 960 pages (${fmtPct(longFmt?.pagePct ?? 46.5)}), tandis que les brèves concentrent plus d'un tiers des entrées (${fmtPct(breveFmt?.countPct ?? 36.1)}). Cliquez sur un bloc ou une rubrique pour filtrer la base.</p>
         </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-goto-view="formats">
+          Formats et typologies ${ICONS.arrowRight}
+        </button>
       </div>
-      <div class="panel">
-        <div class="donut-layout">
-          <div class="donut-wrap">
-            <svg class="donut-svg" viewBox="0 0 220 220" role="img" aria-label="Répartition des 1 153 articles par portée géographique">
-              <circle cx="110" cy="110" r="${radius}" fill="none" stroke="var(--surface-3)" stroke-width="24" />
-              <g transform="rotate(-90 110 110)">
-                ${donutSlices
-                  .map(
-                    (s) => `
-                  <circle
-                    class="donut-slice"
-                    data-scope="${escapeHtml(s.id)}"
-                    cx="110"
-                    cy="110"
-                    r="${radius}"
-                    fill="none"
-                    stroke="${s.color}"
-                    stroke-width="24"
-                    stroke-dasharray="${s.dashArray}"
-                    stroke-dashoffset="${s.dashOffset}"
-                    tabindex="0"
-                    role="button"
-                    aria-label="${escapeHtml(s.label)} : ${fmtInt(s.count)} articles (${fmtPct(s.pct)})"
-                  />
-                `
-                  )
-                  .join('')}
-              </g>
-            </svg>
-            <div class="donut-center" id="donut-center">
-              <span class="donut-center-val">${fmtInt(meta.geoArticleCount)}</span>
-              <span class="donut-center-label">articles analysés</span>
+
+      <div class="grid-asymmetric">
+        <div class="panel format-compare-panel">
+          <div class="format-bar-group">
+            <div class="format-bar-head">
+              <span class="format-bar-title">Part des ${fmtPages(meta.totalPages)} pages (100 %)</span>
+              <span class="format-bar-highlight">Long : ${fmtPct(longFmt?.pagePct ?? 46.5)} (${fmtPages(longFmt?.pages ?? 446)} p.)</span>
+            </div>
+            <div class="format-stacked-track" role="group" aria-label="Répartition des 960 pages par format">
+              ${renderStackedFormatBar(formatsOrdered, 'pagePct')}
             </div>
           </div>
 
-          <div class="scope-list">
-            ${donutSlices
-              .map(
-                (s) => `
-              <button type="button" class="scope-row" data-scope="${escapeHtml(s.id)}">
-                <span class="scope-swatch" style="background-color: ${s.color};"></span>
-                <span>
-                  <span class="scope-name">${escapeHtml(s.label)}</span>
-                  <span class="scope-sub">${escapeHtml(s.placement)}</span>
-                </span>
-                <span class="scope-count">${fmtInt(s.count)}</span>
-                <span class="scope-pct">${fmtPct(s.pct)}</span>
-              </button>
-            `
-              )
+          <div class="format-bar-group">
+            <div class="format-bar-head">
+              <span class="format-bar-title">Part des ${fmtInt(meta.editorialEntryCount)} entrées (100 %)</span>
+              <span class="format-bar-highlight">Brève : ${fmtPct(breveFmt?.countPct ?? 36.1)} (${fmtInt(breveFmt?.count ?? 410)} entrées)</span>
+            </div>
+            <div class="format-stacked-track" role="group" aria-label="Répartition des 1 135 entrées par format">
+              ${renderStackedFormatBar(formatsOrdered, 'countPct')}
+            </div>
+          </div>
+
+          <div class="format-legend-grid">
+            ${formatsOrdered
+              .map((f) => {
+                const st = FORMAT_STYLE[f.label] ?? { bg: 'var(--surface-3)', fg: 'var(--fg)' };
+                const borderStyle = st.border ? `border: 1px solid ${st.border};` : '';
+                return `
+                  <button type="button" class="format-legend-item" data-open-format="${escapeHtml(f.label)}">
+                    <span class="legend-dot" style="background-color: ${st.bg}; ${borderStyle}"></span>
+                    <span class="format-legend-name">${escapeHtml(f.label)}</span>
+                    <span class="format-legend-nums">${fmtPct(f.pagePct)} p. · ${fmtInt(f.count)}</span>
+                  </button>
+                `;
+              })
               .join('')}
+          </div>
+        </div>
+
+        <div class="panel-bordered">
+          <h4 class="callout-title" style="margin-bottom: 12px;">Quatre rubriques structurantes</h4>
+          <div class="pillar-list">${keyRubriquesHtml}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-heading">
+          <h3 class="section-title">De quoi parle le magazine ? (Top 6 sur ${fmtInt(editorialSummary.byTheme.length)} thématiques)</h3>
+          <p class="section-subtitle">Solidarité / Social et Culture & Patrimoine concentrent à elles seules près de 40 % de la pagination. Cliquez sur une thématique pour explorer ses articles.</p>
+        </div>
+        <div class="section-controls">
+          <div class="segmented" role="group" aria-label="Métrique des thématiques">
+            <button type="button" class="segmented-btn" data-theme-metric="pages" aria-pressed="${themeMetric === 'pages'}">Part des pages</button>
+            <button type="button" class="segmented-btn" data-theme-metric="count" aria-pressed="${themeMetric === 'count'}">Nombre d'articles</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ranked-list">${topThemesHtml}</div>
+        <div class="panel-footer-action">
+          <button type="button" class="btn btn-secondary btn-sm" data-goto-view="formats">
+            Voir les ${fmtInt(editorialSummary.byTheme.length)} thématiques et ${fmtInt(editorialSummary.byRubrique.length)} rubriques ${ICONS.arrowRight}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-heading">
+          <h3 class="section-title">Ancrage territorial : ${fmtPct(meta.geolocalizedPct)} localisés, ${fmtPct(departementalScope?.pct ?? 30)} tout le 44</h3>
+          <p class="section-subtitle">Plus des deux tiers des ${fmtInt(meta.geoArticleCount)} articles citent au moins une commune, mais un tiers couvre tout le département : la carte complète la recherche sans la remplacer.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-goto-view="territoires">
+          Carte des ${fmtInt(meta.communesTotal)} communes ${ICONS.arrowRight}
+        </button>
+      </div>
+
+      <div class="grid-asymmetric">
+        <div class="panel">
+          <div class="donut-layout">
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 220 220" role="img" aria-label="Répartition des 1 153 articles par portée géographique">
+                <circle cx="110" cy="110" r="${radius}" fill="none" stroke="var(--surface-3)" stroke-width="24" />
+                <g transform="rotate(-90 110 110)">
+                  ${donutSlices
+                    .map(
+                      (s) => `
+                    <circle
+                      class="donut-slice"
+                      data-scope="${escapeHtml(s.id)}"
+                      cx="110"
+                      cy="110"
+                      r="${radius}"
+                      fill="none"
+                      stroke="${s.color}"
+                      stroke-width="24"
+                      stroke-dasharray="${s.dashArray}"
+                      stroke-dashoffset="${s.dashOffset}"
+                      tabindex="0"
+                      role="button"
+                      aria-label="${escapeHtml(s.label)} : ${fmtInt(s.count)} articles (${fmtPct(s.pct)})"
+                    />
+                  `
+                    )
+                    .join('')}
+                </g>
+              </svg>
+              <div class="donut-center" id="donut-center">
+                <span class="donut-center-val">${fmtInt(meta.geoArticleCount)}</span>
+                <span class="donut-center-label">articles analysés</span>
+              </div>
+            </div>
+
+            <div class="scope-list">
+              ${donutSlices
+                .map(
+                  (s) => `
+                <button type="button" class="scope-row" data-scope="${escapeHtml(s.id)}">
+                  <span class="scope-swatch" style="background-color: ${s.color};"></span>
+                  <span>
+                    <span class="scope-name">${escapeHtml(s.label)}</span>
+                    <span class="scope-sub">${escapeHtml(s.placement)}</span>
+                  </span>
+                  <span class="scope-count">${fmtInt(s.count)}</span>
+                  <span class="scope-pct">${fmtPct(s.pct)}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-bordered callout-stack">
+          <h4 class="callout-title">Deux repères clés côté territoire</h4>
+          <p class="callout-text">
+            <strong>${fmtInt(meta.communesCovered)} communes sur ${fmtInt(meta.communesTotal)}</strong> (${fmtPct(meta.communesCoveredPct)}) sont citées au moins une fois sur 4 ans ; <strong>${fmtInt(meta.communesZero)} communes</strong> (${fmtInt(meta.zeroPopulation)} habitants, INSEE 2023) n'ont aucune mention détectée.
+          </p>
+          <p class="callout-text">
+            <strong>${fmtInt(meta.multiCommuneCount)} articles (${fmtPct(meta.multiCommunePct)})</strong> citent au moins deux communes simultanément, ce qui justifie les liens multi-communes plutôt que la duplication d'épingles.
+          </p>
+          ${
+            recordArticle
+              ? `
+            <button type="button" class="record-link" id="open-record-multi">
+              <span>
+                <span class="record-link-sub">Record multi-communes (${fmtInt(meta.maxMultiArticle.count)} communes)</span><br />
+                <span class="record-link-title">${escapeHtml(meta.maxMultiArticle.issue)} · ${escapeHtml(meta.maxMultiArticle.title)}</span>
+              </span>
+              ${ICONS.arrowRight}
+            </button>
+          `
+              : ''
+          }
+          <div>
+            <button type="button" class="btn btn-secondary btn-sm" id="filter-multi-btn">
+              Voir les ${fmtInt(meta.multiCommuneCount)} articles multi-communes ${ICONS.arrowRight}
+            </button>
           </div>
         </div>
       </div>
@@ -232,8 +415,8 @@ export function renderSyntheseView(
     <section class="section">
       <div class="section-header">
         <div class="section-heading">
-          <h3 class="section-title">Évolution sur 20 numéros (${escapeHtml(meta.issueRange)})</h3>
-          <p class="section-subtitle">Volume d'articles et part géolocalisée par parution, de novembre 2022 à décembre 2026. Cliquez sur un numéro pour filtrer la base.</p>
+          <h3 class="section-title">Rythme sur 20 numéros (${escapeHtml(meta.issueRange)})</h3>
+          <p class="section-subtitle">Volume d'articles et part géolocalisée par parution, de novembre 2022 à décembre 2026 (~58 articles par numéro de 48 pages). Cliquez sur une barre pour filtrer la base.</p>
         </div>
       </div>
       <div class="panel">
@@ -250,77 +433,70 @@ export function renderSyntheseView(
           </svg>
         </div>
         <p class="chart-footnote">
-          Note méthodologique : 19 numéros sont issus des archives structurées officielles DAISY-texte ; le n° 181 (repéré par un point ambre) a été extrait du PDF officiel de 48 pages.
+          Note méthodologique : 19 numéros sont issus des archives structurées officielles DAISY-texte ; le n° 181 (repéré par un point ambre) a été extrait du PDF officiel de 48 pages. Le comptage par format porte sur ${fmtInt(meta.editorialEntryCount)} entrées éditoriales, le relevé territorial sur ${fmtInt(meta.geoArticleCount)} articles.
         </p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <div class="section-heading">
-          <h3 class="section-title">Géolocalisation par rubrique</h3>
-          <p class="section-subtitle">Part des articles citant au moins une commune pour les 16 rubriques du magazine. Cliquez sur une ligne pour consulter les articles.</p>
-        </div>
-        <div class="segmented" role="group" aria-label="Tri des rubriques">
-          <button type="button" class="segmented-btn" data-rubrique-sort="pct" aria-pressed="${rubriqueSort === 'pct'}">Par taux géolocalisé</button>
-          <button type="button" class="segmented-btn" data-rubrique-sort="total" aria-pressed="${rubriqueSort === 'total'}">Par volume d'articles</button>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="ranked-list">${rubriquesHtml}</div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <div class="section-heading">
-          <h3 class="section-title">Le défi multi-communes (${fmtInt(meta.multiCommuneCount)} articles · ${fmtPct(meta.multiCommunePct)})</h3>
-          <p class="section-subtitle">Un quart des articles mentionne simultanément deux communes ou davantage, ce qui impose une représentation dédiée sur la carte.</p>
-        </div>
-      </div>
-      <div class="grid-asymmetric">
-        <div class="panel">
-          <div class="ranked-list">${multiBucketsHtml}</div>
-          ${
-            recordArticle
-              ? `
-            <div style="margin-top: 16px;">
-              <button type="button" class="record-link" id="open-record-multi">
-                <span>
-                  <span class="record-link-sub">Record de l'audit (${fmtInt(meta.maxMultiArticle.count)} communes citées)</span><br />
-                  <span class="record-link-title">${escapeHtml(meta.maxMultiArticle.issue)} · ${escapeHtml(meta.maxMultiArticle.title)}</span>
-                </span>
-                ${ICONS.arrowRight}
-              </button>
-            </div>
-          `
-              : ''
-          }
-        </div>
-        <div class="panel-bordered callout-stack">
-          <h4 class="callout-title">Solution retenue sur la carte prototype</h4>
-          <p class="callout-text">
-            Pour éviter de dupliquer les épingles et saturer la lecture sur les articles multi-communes, chaque sujet dispose d'une ancre principale sur sa commune majeure et surligne simultanément tous les polygones liés au survol ou à la sélection.
-          </p>
-          <p class="callout-text">
-            Les articles sans ancrage communal direct (${fmtInt(
-              geoSummary.scopes.find((s) => s.id === 'departemental')?.count ?? 0
-            )} sujets départementaux et ${fmtInt(
-              geoSummary.scopes.find((s) => s.id === 'delegation')?.count ?? 0
-            )} sujets à l'échelle d'une délégation) restent accessibles dans la base en ligne sans encombrer la carte.
-          </p>
-          <div>
-            <button type="button" class="btn btn-secondary" id="filter-multi-btn">
-              Voir les ${fmtInt(meta.multiCommuneCount)} articles multi-communes ${ICONS.arrowRight}
-            </button>
-          </div>
-        </div>
       </div>
     </section>
   `;
 
   // Bind interactive behaviors
   const tooltip = getTooltip();
+
+  // Format segments & legend hover/click
+  container.querySelectorAll<HTMLButtonElement>('[data-open-format]').forEach((btn) => {
+    const label = btn.dataset.openFormat ?? '';
+    const fmt = editorialSummary.byFormat.find((f) => f.label === label);
+    if (fmt && btn.classList.contains('format-seg')) {
+      const tipHtml = `
+        <div class="tooltip-title">Format · ${escapeHtml(fmt.label)}</div>
+        <div class="tooltip-grid">
+          <span class="tooltip-key">Part des pages</span><span class="tooltip-val">${fmtPct(fmt.pagePct)} (${fmtPages(fmt.pages)} p.)</span>
+          <span class="tooltip-key">Part des entrées</span><span class="tooltip-val">${fmtPct(fmt.countPct)} (${fmtInt(fmt.count)})</span>
+        </div>
+      `;
+      btn.addEventListener('mouseenter', (ev) => tooltip.show(tipHtml, ev.clientX, ev.clientY));
+      btn.addEventListener('mousemove', (ev) => tooltip.move(ev.clientX, ev.clientY));
+      btn.addEventListener('mouseleave', () => tooltip.hide());
+    }
+    btn.addEventListener('click', () => {
+      tooltip.hide();
+      actions.openBaseEditorial({ format: label });
+    });
+  });
+
+  // Key rubriques click -> Base éditoriale
+  container.querySelectorAll<HTMLButtonElement>('[data-open-ed-rubrique]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      actions.openBaseEditorial({ rubrique: btn.dataset.openEdRubrique ?? '' });
+    });
+  });
+
+  // Theme metric toggle & click -> Base éditoriale
+  container.querySelectorAll<HTMLButtonElement>('[data-theme-metric]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.themeMetric as ThemeMetric;
+      if (next !== themeMetric) {
+        themeMetric = next;
+        renderSyntheseView(container, data, actions);
+      }
+    });
+  });
+
+  container.querySelectorAll<HTMLButtonElement>('[data-open-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      actions.openBaseEditorial({ theme: btn.dataset.openTheme ?? '' });
+    });
+  });
+
+  // Direct view navigation shortcuts
+  container.querySelectorAll<HTMLButtonElement>('[data-goto-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.gotoView as ViewId;
+      if (target) actions.navigateView(target);
+    });
+  });
+
+  // Donut interactions
   const centerEl = container.querySelector<HTMLElement>('#donut-center');
   const setDonutCenter = (scopeId: ScopeId | null) => {
     container.querySelectorAll<HTMLElement | SVGElement>('[data-scope]').forEach((el) => {
@@ -411,23 +587,6 @@ export function renderSyntheseView(
         ev.preventDefault();
         actions.openBaseGeo({ issue: item.issue });
       }
-    });
-  });
-
-  // Rubrique sort toggle & row click
-  container.querySelectorAll<HTMLButtonElement>('[data-rubrique-sort]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.dataset.rubriqueSort as RubriqueSort;
-      if (next !== rubriqueSort) {
-        rubriqueSort = next;
-        renderSyntheseView(container, data, actions);
-      }
-    });
-  });
-
-  container.querySelectorAll<HTMLButtonElement>('[data-rubrique]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      actions.openBaseGeo({ rubrique: btn.dataset.rubrique ?? '' });
     });
   });
 

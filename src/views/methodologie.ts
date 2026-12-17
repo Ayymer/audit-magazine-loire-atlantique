@@ -199,7 +199,13 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
               <strong>Détection en texte intégral :</strong> recherche sur les <strong>${fmtInt(meta.communesTotal)}</strong> noms officiels INSEE, enrichie des communes déléguées et lieux emblématiques rattachés à leur commune actuelle (par exemple Ancenis vers Ancenis-Saint-Géréon, Varades vers Loireauxence, Île Dumet vers Piriac-sur-Mer, Garenne Lemot vers Gétigné). Le record <em>${escapeHtml(meta.maxMultiArticle.issue)} · ${escapeHtml(meta.maxMultiArticle.title)}</em> (<strong>${fmtInt(meta.maxMultiArticle.count)}</strong> communes) inclut ainsi des correspondances par lieu ou alias et non 19 noms de communes littéraux.
             </li>
             <li>
-              <strong>Ancre principale :</strong> lorsqu'un article cite plusieurs communes, une commune majeure est désignée comme ancre principale selon la hiérarchie éditoriale (titre, chapeau puis corps de texte).
+              <strong>Comptage des mentions.</strong> Une commune compte une fois par article. Pour un trajet, les deux communes nommées comptent, avec ou sans espaces autour du tiret. Ainsi, l’axe Nantes-Pornic compte pour Nantes et Pornic.
+            </li>
+            <li>
+              <strong>Vérification du contexte.</strong> Nantes-Sud est rattaché à Nantes. Sainte-Anne-de-Campbon est l’<a href="https://www.sainte-anne-sur-brivet.fr/wp-content/uploads/2023/10/Ste-Anne-sur-Brivet-modif-PLU-partie-1-rapport.pdf#page=3" target="_blank" rel="noopener noreferrer">ancien nom de Sainte-Anne-sur-Brivet</a>. Dans le numéro 187, page 43, <em>La Marne</em> désigne une péniche à Nantes. La commune homonyme est donc écartée pour cet article.
+            </li>
+            <li>
+              <strong>Ancre principale.</strong> Le titre est prioritaire. Chaque mention vaut 5 points dans le titre, 2 dans les 380 premiers caractères du texte et 1 ensuite. À égalité, la première mention l’emporte. Cette estimation peut différer du sujet principal de l’article.
             </li>
             <li>
               <strong>Gestion multi-communes (${fmtInt(meta.multiCommuneCount)} articles · ${fmtPct(meta.multiCommunePct)}) :</strong> un seul repère est placé sur l'ancre principale tandis que tous les polygones liés sont surlignés simultanément sur la carte, sans dupliquer les épingles.
@@ -213,7 +219,7 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
         <div class="panel callout-stack">
           <h4 class="callout-title">Règle stricte pour les ${fmtInt(sources.ambiguousCommunes.length)} noms communs homonymes</h4>
           <p class="callout-text">
-            Certaines communes de Loire-Atlantique partagent leur nom avec un mot courant du français ou un autre territoire. Pour éviter tout faux positif, ces ${fmtInt(sources.ambiguousCommunes.length)} communes ne sont retenues qu'en présence d'un contexte géographique explicite (préposition de lieu, mention de la délégation, commune voisine ou précision locale) :
+            Certaines communes de Loire-Atlantique partagent leur nom avec un mot courant du français ou un autre territoire. Pour limiter les erreurs, ces ${fmtInt(sources.ambiguousCommunes.length)} communes ne sont retenues qu'en présence d'un contexte géographique explicite (préposition de lieu, mention de la délégation, commune voisine ou précision locale) :
           </p>
           <div class="chip-row" aria-label="Liste des 15 communes soumises à une règle de contexte géographique">
             ${ambiguousChipsHtml}
@@ -236,10 +242,10 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
             <strong>Extraction spécifique du numéro #181 :</strong> contrairement aux ${fmtInt(daisyIssues.length)} autres parutions qui disposaient d'une archive structurée DAISY-texte (${fmtInt(minDaisy)} à ${fmtInt(maxDaisy)} articles par numéro), le numéro #181 a été extrait depuis le PDF officiel de 48 pages (<strong>${fmtInt(issue181?.geoArticles ?? 42)}</strong> articles détectés), ce qui peut légèrement sous-représenter certaines brèves de cette parution.
           </li>
           <li>
-            <strong>Mentions textuelles et sujets principaux :</strong> la détection en texte intégral comptabilise toute citation pertinente d'une commune, y compris en référence secondaire dans un dossier ou un agenda. C'est pourquoi la vue <em>Territoires</em> distingue systématiquement le nombre total de citations du nombre d'articles où la commune constitue le sujet principal.
+            <strong>Mentions textuelles et sujets principaux :</strong> la détection en texte intégral comptabilise toute citation pertinente d'une commune, y compris en référence secondaire dans un dossier ou un agenda. C'est pourquoi la vue <em>Territoires</em> distingue systématiquement le nombre d’articles qui mentionnent la commune et ceux qui la retiennent comme ancre principale.
           </li>
           <li>
-            <strong>Marge d'erreur résiduelle sur les noms propres :</strong> malgré la liste de désambiguïsation des ${fmtInt(sources.ambiguousCommunes.length)} homonymes, une marge d'erreur marginale peut subsister sur certains patronymes, enseignes ou toponymes extérieurs au département ; une relecture rédactionnelle reste recommandée avant toute communication institutionnelle chiffrée.
+            <strong>Marge d'erreur résiduelle sur les noms propres :</strong> malgré la liste de désambiguïsation des ${fmtInt(sources.ambiguousCommunes.length)} homonymes, des erreurs peuvent subsister sur certains patronymes, enseignes ou toponymes extérieurs au département ; une relecture rédactionnelle reste recommandée avant toute communication institutionnelle chiffrée.
           </li>
         </ul>
       </div>

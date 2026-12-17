@@ -16,10 +16,6 @@ export function fmtPages(n: number): string {
   return DEC_OPT_FMT.format(n);
 }
 
-export function fmtPagesFixed(n: number): string {
-  return DEC1_FMT.format(n);
-}
-
 export function escapeHtml(str: string): string {
   return str
     .replaceAll('&', '&amp;')

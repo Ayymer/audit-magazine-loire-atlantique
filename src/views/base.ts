@@ -8,7 +8,7 @@ import type {
   SheetPayload,
   SortDir,
 } from '../types';
-import { escapeHtml, fmtInt, fmtPages, fmtPagesFixed, ICONS, normalizeText, scopeBadgeClass } from '../utils/format';
+import { escapeHtml, fmtInt, fmtPages, ICONS, normalizeText, scopeBadgeClass } from '../utils/format';
 import { exportEditorialArticlesCsv, exportGeoArticlesCsv } from '../utils/csv';
 
 export type DatasetMode = 'geo' | 'editorial';
@@ -464,7 +464,7 @@ export function renderBaseView(
             ${
               isGeo
                 ? `Base complète de géolocalisation en texte intégral sur <strong>${fmtInt(meta.issueCount)}</strong> numéros (${escapeHtml(meta.issueRange)}). Filtrez, triez, ouvrez la fiche détaillée avec liens PDF et Calaméo, ou exportez votre sélection en CSV.`
-                : `Base éditoriale complète couvrant exactement <strong>${fmtPagesFixed(meta.totalPages)}</strong> pages sur <strong>${fmtInt(meta.issueCount)}</strong> numéros. Chaque ligne correspond à un module paginé, classé par format, rubrique et thématique.`
+                : `Base éditoriale complète couvrant exactement <strong>${fmtPages(meta.totalPages)}</strong> pages sur <strong>${fmtInt(meta.issueCount)}</strong> numéros. Chaque ligne correspond à un module paginé, classé par format, rubrique et thématique.`
             }
           </p>
         </div>

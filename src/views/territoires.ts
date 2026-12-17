@@ -157,6 +157,9 @@ export function renderTerritoiresView(
         <p class="hero-lead">
           Communes de Loire-Atlantique citées au moins une fois sur 4 ans (<strong>${fmtPct(meta.communesCoveredPct)}</strong>). À l'inverse, <strong>${fmtInt(meta.communesZero)}</strong> communes restent sans aucun article (<strong>${fmtPct(meta.communesZeroPct)}</strong>), représentant <strong>${fmtInt(meta.zeroPopulation)}</strong> habitants.
         </p>
+        <p class="inline-source-note">
+          Populations communales : INSEE, populations de référence 2023 en vigueur au 1er janvier 2026 via geo.api.gouv.fr (${fmtInt(meta.totalPopulation)} habitants au total) · <a href="#methodologie">Méthodologie et sources</a>
+        </p>
       </div>
     </section>
 

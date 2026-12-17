@@ -22,6 +22,9 @@ export interface AuditMeta {
   communesZeroPct: number;
   zeroPopulation: number;
   mapPrototypeUrl: string;
+  totalPopulation: number;
+  populationSource: string;
+  macroWorkbookUrl: string;
 }
 
 export type ScopeId = 'commune-unique' | 'multi-communes' | 'delegation' | 'departemental';
@@ -166,6 +169,36 @@ export interface EditorialArticle {
   theme: string;
 }
 
+export interface SourceDataset {
+  id: string;
+  category: string;
+  name: string;
+  producer: string;
+  coverage: string;
+  url: string;
+}
+
+export interface SourceIssue {
+  issue: string;
+  issueNumber: number;
+  parution: string;
+  title: string;
+  extractionSource: string;
+  geoArticles: number;
+  editorialEntries: number;
+  pages: number;
+  pageUrl: string;
+  pdfUrl: string;
+  daisyZipUrl: string;
+  calameoUrl: string;
+}
+
+export interface AuditSources {
+  datasets: SourceDataset[];
+  issues: SourceIssue[];
+  ambiguousCommunes: string[];
+}
+
 export interface AuditData {
   meta: AuditMeta;
   geoSummary: {
@@ -187,9 +220,10 @@ export interface AuditData {
   communesGeo: CommuneGeo[];
   geoArticles: GeoArticle[];
   editorialArticles: EditorialArticle[];
+  sources: AuditSources;
 }
 
-export type ViewId = 'synthese' | 'territoires' | 'formats' | 'base';
+export type ViewId = 'synthese' | 'territoires' | 'formats' | 'base' | 'methodologie';
 
 export type SortDir = 'asc' | 'desc';
 

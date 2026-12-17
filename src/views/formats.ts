@@ -1,5 +1,5 @@
 import type { AuditData, EditorialFilters, EditorialMetricRow, SortDir } from '../types';
-import { escapeHtml, fmtInt, fmtPages, fmtPagesFixed, fmtPct } from '../utils/format';
+import { escapeHtml, fmtInt, fmtPages, fmtPct } from '../utils/format';
 
 export interface FormatsActions {
   openBaseEditorial: (filters: Partial<EditorialFilters>) => void;
@@ -123,7 +123,7 @@ export function renderFormatsView(
   container.innerHTML = `
     <section class="view-hero">
       <div class="hero-stat-block">
-        <h2 class="hero-figure">${fmtPagesFixed(meta.totalPages)} pages</h2>
+        <h2 class="hero-figure">${fmtPages(meta.totalPages)} pages</h2>
         <p class="hero-lead">
           Analysées sur <strong>${fmtInt(meta.issueCount)}</strong> numéros de <strong>${fmtInt(pagesPerIssue)}</strong> pages, soit <strong>${fmtInt(meta.editorialEntryCount)}</strong> entrées éditoriales (incluant couvertures, sommaires, autopromos et jeux photo), dont <strong>${fmtPct(longFormat?.pagePct ?? 46.5)}</strong> de la pagination consacrée aux formats longs.
         </p>

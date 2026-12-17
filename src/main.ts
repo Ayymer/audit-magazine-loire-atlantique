@@ -1,11 +1,12 @@
 import './styles/lime.css';
 import type { AuditData, EditorialFilters, GeoFilters, IssueLinks, ViewId } from './types';
-import { escapeHtml, fmtInt, fmtPagesFixed, ICONS } from './utils/format';
+import { escapeHtml, fmtInt, fmtPages, ICONS } from './utils/format';
 import { getTooltip } from './components/tooltip';
 import { SheetController } from './components/sheet';
 import { renderSyntheseView } from './views/synthese';
 import { renderTerritoiresView } from './views/territoires';
 import { renderFormatsView } from './views/formats';
+import { renderMethodologieView } from './views/methodologie';
 import {
   exportActiveBaseCsv,
   renderBaseView,
@@ -14,7 +15,7 @@ import {
 } from './views/base';
 
 const THEME_STORAGE_KEY = 'audit-la-theme';
-const VALID_VIEWS: ViewId[] = ['synthese', 'territoires', 'formats', 'base'];
+const VALID_VIEWS: ViewId[] = ['synthese', 'territoires', 'formats', 'base', 'methodologie'];
 
 function parseHashView(): ViewId {
   const raw = window.location.hash.replace(/^#/, '').trim().toLowerCase();
@@ -134,8 +135,9 @@ async function boot(): Promise<void> {
         <nav class="tabs-nav" aria-label="Vues de l'observatoire">
           <a href="#synthese" class="tab-link" data-view="synthese">Synthèse</a>
           <a href="#territoires" class="tab-link" data-view="territoires">Territoires <span class="tab-count">${fmtInt(meta.communesTotal)}</span></a>
-          <a href="#formats" class="tab-link" data-view="formats">Formats et typologies <span class="tab-count">${fmtInt(meta.totalPages)} p.</span></a>
+          <a href="#formats" class="tab-link" data-view="formats">Formats et typologies <span class="tab-count">${fmtPages(meta.totalPages)} p.</span></a>
           <a href="#base" class="tab-link" data-view="base">Base complète <span class="tab-count">${fmtInt(meta.geoArticleCount)}</span></a>
+          <a href="#methodologie" class="tab-link" data-view="methodologie">Méthodologie et sources</a>
         </nav>
       </div>
     </header>
@@ -145,11 +147,14 @@ async function boot(): Promise<void> {
     <footer class="site-footer">
       <div class="footer-inner">
         <p class="footer-note">
-          Audit éditorial et territorial du magazine <em>Loire-Atlantique</em> (${escapeHtml(meta.issueRange)}, ${escapeHtml(meta.period)}). Base géolocalisation : ${fmtInt(meta.geoArticleCount)} articles (19 numéros issus des archives structurées officielles DAISY-texte, n° 181 extrait du PDF officiel 48 pages). Base éditoriale : ${fmtInt(meta.editorialEntryCount)} entrées couvrant ${fmtPagesFixed(meta.totalPages)} pages.
+          Audit éditorial et territorial du magazine <em>Loire-Atlantique</em> (${escapeHtml(meta.issueRange)}, ${escapeHtml(meta.period)}). Base géolocalisation : ${fmtInt(meta.geoArticleCount)} articles (19 numéros issus des archives structurées officielles DAISY-texte, n° 181 extrait du PDF officiel 48 pages). Base éditoriale : ${fmtInt(meta.editorialEntryCount)} entrées couvrant ${fmtPages(meta.totalPages)} pages.
         </p>
-        <a class="footer-link" href="${escapeHtml(meta.mapPrototypeUrl)}" target="_blank" rel="noopener noreferrer">
-          Carte prototype en ligne
-        </a>
+        <div class="footer-links">
+          <a class="footer-link" href="#methodologie" data-nav-view="methodologie">Méthodologie et sources</a>
+          <a class="footer-link" href="${escapeHtml(meta.mapPrototypeUrl)}" target="_blank" rel="noopener noreferrer">
+            Carte prototype en ligne
+          </a>
+        </div>
       </div>
     </footer>
   `;
@@ -196,10 +201,10 @@ async function boot(): Promise<void> {
     });
   };
 
-  document.querySelectorAll<HTMLAnchorElement>('.tab-link').forEach((link) => {
+  document.querySelectorAll<HTMLAnchorElement>('.tab-link, [data-nav-view]').forEach((link) => {
     link.addEventListener('click', (ev) => {
       ev.preventDefault();
-      const target = link.dataset.view as ViewId;
+      const target = (link.dataset.view ?? link.dataset.navView) as ViewId;
       if (VALID_VIEWS.includes(target)) {
         navigate(target);
       }
@@ -241,6 +246,9 @@ async function boot(): Promise<void> {
         renderBaseView(viewRoot, data, issueLinks, {
           openSheet: (payload) => sheet.open(payload),
         });
+        break;
+      case 'methodologie':
+        renderMethodologieView(viewRoot, data);
         break;
     }
   };

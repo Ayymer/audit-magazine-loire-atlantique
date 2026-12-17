@@ -1,0 +1,283 @@
+import type { AuditData } from '../types';
+import { escapeHtml, fmtInt, fmtPages, fmtPct, ICONS } from '../utils/format';
+
+export function renderMethodologieView(container: HTMLElement, data: AuditData): void {
+  const { meta, sources } = data;
+  const daisyIssues = sources.issues.filter((i) => i.daisyZipUrl);
+  const pdfOnlyIssues = sources.issues.filter((i) => !i.daisyZipUrl);
+  const daisyCounts = daisyIssues.map((i) => i.geoArticles);
+  const minDaisy = Math.min(...daisyCounts);
+  const maxDaisy = Math.max(...daisyCounts);
+  const issue181 = sources.issues.find((i) => i.issue === '#181');
+  const pagesPerIssue = meta.totalPages / meta.issueCount;
+
+  const totalGeoFromIssues = sources.issues.reduce((acc, i) => acc + i.geoArticles, 0);
+  const totalEdFromIssues = sources.issues.reduce((acc, i) => acc + i.editorialEntries, 0);
+  const totalPagesFromIssues = sources.issues.reduce((acc, i) => acc + i.pages, 0);
+
+  const datasetsRowsHtml = sources.datasets
+    .map(
+      (ds) => `
+      <tr>
+        <td><span class="badge badge-neutral">${escapeHtml(ds.category)}</span></td>
+        <td class="cell-primary">${escapeHtml(ds.name)}</td>
+        <td>${escapeHtml(ds.producer)}</td>
+        <td>${escapeHtml(ds.coverage)}</td>
+        <td class="num">
+          <a class="source-pill-link" href="${escapeHtml(ds.url)}" target="_blank" rel="noopener noreferrer">
+            Consulter ${ICONS.external}
+          </a>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+
+  const ambiguousChipsHtml = sources.ambiguousCommunes
+    .map((name) => `<span class="chip-static">${escapeHtml(name)}</span>`)
+    .join('');
+
+  const issueRowsHtml = sources.issues
+    .map((item) => {
+      const isPdf = !item.daisyZipUrl;
+      const badgeClass = isPdf ? 'badge-warn' : 'badge-neutral';
+      const links: string[] = [];
+      if (item.pageUrl) {
+        links.push(
+          `<a class="source-pill-link" href="${escapeHtml(item.pageUrl)}" target="_blank" rel="noopener noreferrer">Page ${ICONS.external}</a>`
+        );
+      }
+      if (item.pdfUrl) {
+        links.push(
+          `<a class="source-pill-link" href="${escapeHtml(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF ${ICONS.external}</a>`
+        );
+      }
+      if (item.daisyZipUrl) {
+        links.push(
+          `<a class="source-pill-link" href="${escapeHtml(item.daisyZipUrl)}" target="_blank" rel="noopener noreferrer">DAISY ${ICONS.external}</a>`
+        );
+      }
+      if (item.calameoUrl) {
+        links.push(
+          `<a class="source-pill-link" href="${escapeHtml(item.calameoUrl)}" target="_blank" rel="noopener noreferrer">Calaméo ${ICONS.external}</a>`
+        );
+      }
+
+      return `
+        <tr>
+          <td class="num">
+            <span class="cell-primary">${escapeHtml(item.issue)}</span>
+            <span class="cell-secondary">${escapeHtml(item.parution)}</span>
+          </td>
+          <td><span class="badge ${badgeClass}">${escapeHtml(item.extractionSource)}</span></td>
+          <td class="num">${fmtInt(item.geoArticles)}</td>
+          <td class="num">${fmtInt(item.editorialEntries)}</td>
+          <td class="num">${fmtPages(item.pages)}</td>
+          <td><div class="source-links-row">${links.join('')}</div></td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <section class="view-hero">
+      <div class="hero-stat-block">
+        <h2 class="hero-figure">${fmtInt(sources.datasets.length)} sources officielles</h2>
+        <p class="hero-lead">
+          Chaque chiffre présenté dans cet observatoire est directement traçable jusqu'aux archives officielles du Département de Loire-Atlantique, aux populations légales INSEE 2023 et aux contours administratifs IGN / Etalab.
+        </p>
+      </div>
+      <div class="hero-inline-facts">
+        <span class="hero-fact"><span class="hero-fact-val">${fmtInt(meta.issueCount)}</span> numéros sources (${escapeHtml(meta.issueRange)})</span>
+        <span class="hero-fact-sep" aria-hidden="true"></span>
+        <span class="hero-fact"><span class="hero-fact-val">${fmtInt(meta.totalPopulation)}</span> habitants (INSEE 2023)</span>
+        <span class="hero-fact-sep" aria-hidden="true"></span>
+        <span class="hero-fact"><span class="hero-fact-val">${fmtInt(meta.communesTotal)}</span> communes</span>
+        <span class="hero-fact-sep" aria-hidden="true"></span>
+        <span class="hero-fact"><span class="hero-fact-val">${fmtPages(meta.totalPages)}</span> pages vérifiées</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-heading">
+          <h3 class="section-title">Sources des données et provenance des populations</h3>
+          <p class="section-subtitle">
+            Les effectifs d'habitants affichés dans l'observatoire (<strong>${fmtInt(meta.totalPopulation)}</strong> habitants au total en Loire-Atlantique, dont <strong>${fmtInt(meta.zeroPopulation)}</strong> habitants dans les <strong>${fmtInt(meta.communesZero)}</strong> zones blanches) proviennent exclusivement de la source officielle <strong>${escapeHtml(meta.populationSource)}</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Catégorie</th>
+                <th>Source</th>
+                <th>Producteur</th>
+                <th>Périmètre</th>
+                <th class="num">Accès</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${datasetsRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-heading">
+          <h3 class="section-title">Deux bases complémentaires (${fmtInt(meta.geoArticleCount)} articles et ${fmtInt(meta.editorialEntryCount)} entrées)</h3>
+          <p class="section-subtitle">
+            L'audit combine deux grilles d'analyse distinctes sur les mêmes ${fmtInt(meta.issueCount)} numéros. Leurs effectifs diffèrent volontairement selon leur objet.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Critère</th>
+                <th>Base géolocalisation (texte intégral)</th>
+                <th>Base éditoriale et pagination</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-primary">Volume total</td>
+                <td class="cell-primary num">${fmtInt(meta.geoArticleCount)} articles</td>
+                <td class="cell-primary num">${fmtInt(meta.editorialEntryCount)} entrées · ${fmtPages(meta.totalPages)} pages</td>
+              </tr>
+              <tr>
+                <td class="cell-primary">Périmètre inclus</td>
+                <td>Articles rédactionnels uniquement, extraits en texte intégral (couvertures, sommaires, autopromos et jeux photo exclus).</td>
+                <td>Exhaustivité de la pagination (${fmtPages(pagesPerIssue)} pages par numéro), incluant couvertures, sommaires, autopromos, tribunes et jeux photo.</td>
+              </tr>
+              <tr>
+                <td class="cell-primary">Sources d'extraction</td>
+                <td>${fmtInt(daisyIssues.length)} numéros issus des archives structurées officielles DAISY-texte et ${fmtInt(pdfOnlyIssues.length)} numéro (#181) extrait du PDF officiel de 48 pages.</td>
+                <td>Relevé page à page sur les 20 PDF officiels, classé en 6 formats, 15 rubriques/typologies et 13 thématiques.</td>
+              </tr>
+              <tr>
+                <td class="cell-primary">Vues alimentées</td>
+                <td>Synthèse, Territoires (carte des 207 communes et zones blanches), Base complète (onglet géolocalisation).</td>
+                <td>Formats et typologies, Base complète (onglet éditorial et pagination).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-heading">
+          <h3 class="section-title">Protocole de géolocalisation et désambiguïsation</h3>
+          <p class="section-subtitle">
+            Règles appliquées pour relier chaque article aux ${fmtInt(meta.communesTotal)} communes de Loire-Atlantique sans faux positifs.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel callout-stack">
+          <h4 class="callout-title">Appariement communal et hiérarchie d'ancrage</h4>
+          <ul class="method-list">
+            <li>
+              <strong>Détection en texte intégral :</strong> recherche sur les <strong>${fmtInt(meta.communesTotal)}</strong> noms officiels INSEE, enrichie des communes déléguées et lieux emblématiques rattachés à leur commune actuelle (par exemple Ancenis vers Ancenis-Saint-Géréon, Varades vers Loireauxence, Île Dumet vers Piriac-sur-Mer).
+            </li>
+            <li>
+              <strong>Ancre principale :</strong> lorsqu'un article cite plusieurs communes, une commune majeure est désignée comme ancre principale selon la hiérarchie éditoriale (titre, chapeau puis corps de texte).
+            </li>
+            <li>
+              <strong>Gestion multi-communes (${fmtInt(meta.multiCommuneCount)} articles · ${fmtPct(meta.multiCommunePct)}) :</strong> un seul repère est placé sur l'ancre principale tandis que tous les polygones liés sont surlignés simultanément sur la carte, sans dupliquer les épingles.
+            </li>
+            <li>
+              <strong>Repli délégation ou départemental :</strong> en l'absence de commune citée, l'article est classé au niveau de sa délégation (<strong>22</strong> articles) ou en portée départementale Tout le 44 (<strong>373</strong> articles).
+            </li>
+          </ul>
+        </div>
+
+        <div class="panel callout-stack">
+          <h4 class="callout-title">Règle stricte pour les ${fmtInt(sources.ambiguousCommunes.length)} noms communs homonymes</h4>
+          <p class="callout-text">
+            Certaines communes de Loire-Atlantique partagent leur nom avec un mot courant du français ou un autre territoire. Pour éviter tout faux positif, ces ${fmtInt(sources.ambiguousCommunes.length)} communes ne sont retenues qu'en présence d'un contexte géographique explicite (préposition de lieu, mention de la délégation, commune voisine ou précision locale) :
+          </p>
+          <div class="chip-row" aria-label="Liste des 15 communes soumises à une règle de contexte géographique">
+            ${ambiguousChipsHtml}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-heading">
+          <h3 class="section-title">Limites méthodologiques connues</h3>
+          <p class="section-subtitle">Points d'attention à garder en tête lors de l'interprétation éditoriale des résultats.</p>
+        </div>
+      </div>
+
+      <div class="panel-bordered">
+        <ul class="method-list">
+          <li>
+            <strong>Extraction spécifique du numéro #181 :</strong> contrairement aux ${fmtInt(daisyIssues.length)} autres parutions qui disposaient d'une archive structurée DAISY-texte (${fmtInt(minDaisy)} à ${fmtInt(maxDaisy)} articles par numéro), le numéro #181 a été extrait depuis le PDF officiel de 48 pages (<strong>${fmtInt(issue181?.geoArticles ?? 42)}</strong> articles détectés), ce qui peut légèrement sous-représenter certaines brèves de cette parution.
+          </li>
+          <li>
+            <strong>Mentions textuelles et sujets principaux :</strong> la détection en texte intégral comptabilise toute citation pertinente d'une commune, y compris en référence secondaire dans un dossier ou un agenda. C'est pourquoi la vue <em>Territoires</em> distingue systématiquement le nombre total de citations du nombre d'articles où la commune constitue le sujet principal.
+          </li>
+          <li>
+            <strong>Marge d'erreur résiduelle sur les noms propres :</strong> malgré la liste de désambiguïsation des ${fmtInt(sources.ambiguousCommunes.length)} homonymes, une marge d'erreur marginale peut subsister sur certains patronymes, enseignes ou toponymes extérieurs au département ; une relecture rédactionnelle reste recommandée avant toute communication institutionnelle chiffrée.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-heading">
+          <h3 class="section-title">Inventaire des ${fmtInt(sources.issues.length)} numéros sources (#195 à #176)</h3>
+          <p class="section-subtitle">Traçabilité complète par parution avec accès direct à la fiche officielle, au PDF, à l'archive DAISY-texte et à la liseuse Calaméo.</p>
+        </div>
+      </div>
+
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Numéro</th>
+                <th>Extraction</th>
+                <th class="num">Articles (géo)</th>
+                <th class="num">Entrées (éditorial)</th>
+                <th class="num">Pages</th>
+                <th>Liens officiels</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${issueRowsHtml}
+              <tr>
+                <td class="cell-primary">Total (${fmtInt(sources.issues.length)} numéros)</td>
+                <td>${fmtInt(daisyIssues.length)} DAISY-texte · ${fmtInt(pdfOnlyIssues.length)} PDF</td>
+                <td class="num cell-primary">${fmtInt(totalGeoFromIssues)}</td>
+                <td class="num cell-primary">${fmtInt(totalEdFromIssues)}</td>
+                <td class="num cell-primary">${fmtPages(totalPagesFromIssues)}</td>
+                <td>
+                  <a class="source-pill-link" href="${escapeHtml(meta.macroWorkbookUrl)}" target="_blank" rel="noopener noreferrer">
+                    Tableur Macro ${ICONS.external}
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  `;
+}

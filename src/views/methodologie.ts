@@ -2,7 +2,7 @@ import type { AuditData } from '../types';
 import { escapeHtml, fmtInt, fmtPages, fmtPct, ICONS } from '../utils/format';
 
 export function renderMethodologieView(container: HTMLElement, data: AuditData): void {
-  const { meta, sources, geoSummary } = data;
+  const { meta, sources, geoSummary, editorialSummary } = data;
   const publicDatasets = sources.datasets.filter((d) => d.id !== 'macro-audit');
   const delegScopeCount = geoSummary.scopes.find((s) => s.id === 'delegation')?.count ?? 0;
   const deptScopeCount = geoSummary.scopes.find((s) => s.id === 'departemental')?.count ?? 0;
@@ -17,6 +17,73 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
   const totalGeoFromIssues = sources.issues.reduce((acc, i) => acc + i.geoArticles, 0);
   const totalEdFromIssues = sources.issues.reduce((acc, i) => acc + i.editorialEntries, 0);
   const totalPagesFromIssues = sources.issues.reduce((acc, i) => acc + i.pages, 0);
+
+  const formatMap = new Map(editorialSummary.byFormat.map((f) => [f.label, f]));
+  const glossaryFormats = [
+    {
+      label: 'Brève',
+      calibrage: '1/4 à 1/2 page',
+      definition:
+        'Information courte et autonome (annonce locale, rendez-vous agenda, décision rapide), lue en quelques secondes.',
+      rubriques: 'Près de chez vous, Quoi de neuf ?, Bon à savoir & Agenda',
+    },
+    {
+      label: 'Court',
+      calibrage: '1/3 à 1 page',
+      definition:
+        'Éclairage synthétique ou encadré développé : édito, délibération expliquée, initiative locale ou repère pratique.',
+      rubriques: 'Édito, C’est voté, Vos initiatives, Bon à savoir',
+    },
+    {
+      label: 'Moyen',
+      calibrage: '1/2 à 2 pages',
+      definition:
+        'Article structuré avec angle, témoignage ou questions-réponses, sans atteindre l’ampleur d’un grand format.',
+      rubriques: 'Quoi de neuf ?, Près de chez vous, Je m’engage, Je me souviens',
+    },
+    {
+      label: 'Long',
+      calibrage: '1 à 7 pages',
+      definition:
+        'Grand format éditorial : enquête, reportage, grand portrait, dossier thématique, reportage photo ou bande dessinée.',
+      rubriques: 'Grand Dossier, En images, La BD, Portrait',
+    },
+    {
+      label: 'Autopromo',
+      calibrage: '1 pleine page',
+      definition:
+        'Page de communication ou de campagne institutionnelle du Département (services, dispositifs, appels à participation) hors rédactionnel classique.',
+      rubriques: 'Habillage & Autopromo',
+    },
+    {
+      label: 'Repère',
+      calibrage: '1 pleine page (2 / n°)',
+      definition:
+        'Pages structurelles d’orientation qui ouvrent chaque numéro : la couverture (une) et le sommaire / ours.',
+      rubriques: 'Habillage & Autopromo',
+    },
+  ];
+
+  const glossaryFormatsHtml = glossaryFormats
+    .map((item) => {
+      const stats = formatMap.get(item.label);
+      return `
+        <tr>
+          <td class="cell-primary">${escapeHtml(item.label)}</td>
+          <td><span class="badge badge-neutral">${escapeHtml(item.calibrage)}</span></td>
+          <td>${escapeHtml(item.definition)}</td>
+          <td>${escapeHtml(item.rubriques)}</td>
+          <td class="num">
+            ${
+              stats
+                ? `<span class="cell-primary">${fmtInt(stats.count)}</span> <span class="cell-secondary">(${fmtPct(stats.pagePct)} p.)</span>`
+                : '—'
+            }
+          </td>
+        </tr>
+      `;
+    })
+    .join('');
 
   const datasetsRowsHtml = sources.datasets
     .map(
@@ -104,6 +171,56 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
     <section class="section">
       <div class="section-header">
         <div class="section-heading">
+          <h3 class="section-title">Glossaire : définitions des formats et notions clés</h3>
+          <p class="section-subtitle">
+            Pour lire tous les graphiques sans ambiguïté, voici ce que recouvre chaque format éditorial et chaque terme utilisé dans l’observatoire.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-shell" style="margin-bottom: 20px;">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Format</th>
+                <th>Calibrage type</th>
+                <th>Définition</th>
+                <th>Rubriques typiques</th>
+                <th class="num">Volume (20 n°)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${glossaryFormatsHtml}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <ul class="method-list">
+          <li>
+            <strong>Entrée éditoriale (${fmtInt(meta.editorialEntryCount)}) vs Article géolocalisé (${fmtInt(meta.geoArticleCount)}) :</strong> une <em>entrée éditoriale</em> correspond à tout bloc occupant de l’espace dans les 48 pages d’un numéro (y compris couverture, sommaire, autopromos et jeux photo). Un <em>article géolocalisé</em> désigne uniquement un contenu rédactionnel extrait en texte intégral pour l’analyse territoriale.
+          </li>
+          <li>
+            <strong>Commune unique vs Multi-communes :</strong> un article est classé <em>commune unique</em> lorsqu’une seule commune de Loire-Atlantique est détectée dans son texte, et <em>multi-communes</em> dès qu’il en cite deux ou davantage.
+          </li>
+          <li>
+            <strong>Ancre principale :</strong> pour un article multi-communes, commune retenue comme point d’entrée sur la carte (pondérée par la présence dans le titre puis dans l’attaque du texte), les autres communes citées restant liées et surlignées.
+          </li>
+          <li>
+            <strong>Aucune mention détectée (« zone blanche ») :</strong> commune de Loire-Atlantique pour laquelle aucun des ${fmtInt(meta.geoArticleCount)} articles analysés sur 4 ans ne comporte de citation détectée. Cela ne préjuge pas d’actions du Département hors magazine.
+          </li>
+          <li>
+            <strong>Archive DAISY-texte :</strong> format structuré accessible (XML/texte) publié officiellement par le Département pour les personnes empêchées de lire, utilisé ici comme source propre pour ${fmtInt(daisyIssues.length)} numéros sur ${fmtInt(meta.issueCount)}.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-heading">
           <h3 class="section-title">Sources des données et provenance des populations</h3>
           <p class="section-subtitle">
             Les effectifs d'habitants affichés dans l'observatoire (<strong>${fmtInt(meta.totalPopulation)}</strong> habitants au total en Loire-Atlantique, dont <strong>${fmtInt(meta.zeroPopulation)}</strong> habitants dans les <strong>${fmtInt(meta.communesZero)}</strong> communes sans mention détectée) proviennent exclusivement de la source officielle <strong>${escapeHtml(meta.populationSource)}</strong>.
@@ -169,8 +286,8 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
               </tr>
               <tr>
                 <td class="cell-primary">Vues alimentées</td>
-                <td>Synthèse, Territoires (carte des 207 communes et zones blanches), Base complète (onglet géolocalisation).</td>
-                <td>Formats et typologies, Base complète (onglet éditorial et pagination).</td>
+                <td>Synthèse (volet territorial), Territoires (carte des 207 communes et zones blanches), Base complète (onglet géolocalisation).</td>
+                <td>Synthèse (volet éditorial), Formats et typologies, Base complète (onglet éditorial et pagination).</td>
               </tr>
             </tbody>
           </table>

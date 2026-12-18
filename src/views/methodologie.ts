@@ -408,5 +408,78 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
         </div>
       </div>
     </section>
+
+    <section class="section" id="mentions-legales">
+      <div class="section-header">
+        <div class="section-heading">
+          <h3 class="section-title">Crédits, licences et mentions légales</h3>
+          <p class="section-subtitle">
+            Cadre académique indépendant, séparation des licences (code, données et contenus du magazine) et informations légales LCEN / RGPD.
+          </p>
+        </div>
+      </div>
+
+      <div class="legal-stack">
+        <div class="panel-bordered callout-stack">
+          <div class="legal-card-head">
+            <h4 class="callout-title">Statut du projet (non officiel)</h4>
+            <span class="badge badge-warn">Projet académique · Non officiel</span>
+          </div>
+          <p class="callout-text">
+            Projet académique indépendant de recherche et design éditorial mené en 2026 dans le cadre du Master Media Design Lab à l'École de design Nantes Atlantique (EDNA · Projet long, Groupe 1). Cet observatoire n'est pas un site officiel du Département de Loire-Atlantique et n'engage pas la collectivité.
+          </p>
+        </div>
+
+        <div class="panel callout-stack">
+          <h4 class="callout-title">Licences (3 niveaux distincts)</h4>
+          <ul class="method-list">
+            <li>
+              <strong>Code source :</strong> <span class="badge badge-neutral">Licence MIT</span> (open source) — dépôt public <a href="https://github.com/Ayymer/audit-magazine-loire-atlantique" target="_blank" rel="noopener noreferrer">github.com/Ayymer/audit-magazine-loire-atlantique</a>.
+            </li>
+            <li>
+              <strong>Données structurées d'audit (CSV / JSON) et données publiques réutilisées :</strong> <span class="badge badge-neutral">Licence Ouverte 2.0</span> (Etalab), s'appuyant sur les populations légales <strong>INSEE 2023</strong> (Licence Ouverte 2.0) et les contours administratifs des ${fmtInt(meta.communesTotal)} communes <strong>IGN / Etalab — Admin Express</strong> (Licence Ouverte 2.0).
+            </li>
+            <li>
+              <strong>Contenus du magazine <em>Loire-Atlantique</em> :</strong> <span class="badge badge-neutral">Droits réservés</span> — les textes, titres, photographies et maquettes des numéros ${escapeHtml(meta.issueRange)} restent la propriété exclusive du <strong>Département de Loire-Atlantique</strong>, de ses journalistes et de ses photographes. Ils sont référencés exclusivement à des fins d'analyse éditoriale et de recherche, avec liens directs vers les archives officielles.
+            </li>
+          </ul>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel callout-stack">
+            <h4 class="callout-title">Crédits</h4>
+            <ul class="method-list">
+              <li>
+                <strong>Réalisation, audit, données et développement :</strong> <a href="https://aymericfremont.com" target="_blank" rel="noopener noreferrer">Aymeric Fremont</a>.
+              </li>
+              <li>
+                <strong>Cadre pédagogique :</strong> <a href="https://www.lecolededesign.com/" target="_blank" rel="noopener noreferrer">École de design Nantes Atlantique (EDNA · Media Design Lab)</a>.
+              </li>
+              <li>
+                <strong>Système de design :</strong> <a href="https://design.how/systems/lime" target="_blank" rel="noopener noreferrer">Lime</a> (<a href="https://github.com/arla6ka/design.how" target="_blank" rel="noopener noreferrer">github.com/arla6ka/design.how</a>).
+              </li>
+              <li>
+                <strong>Prototype compagnon :</strong> <a href="https://ayymer.github.io/carte-magazine-loire-atlantique/" target="_blank" rel="noopener noreferrer">Le Mag' 44</a>.
+              </li>
+            </ul>
+          </div>
+
+          <div class="panel callout-stack">
+            <h4 class="callout-title">Mentions légales (LCEN) &amp; confidentialité (RGPD)</h4>
+            <ul class="method-list">
+              <li>
+                <strong>Éditeur :</strong> Aymeric Fremont (<a href="https://aymericfremont.com" target="_blank" rel="noopener noreferrer">aymericfremont.com</a>).
+              </li>
+              <li>
+                <strong>Hébergeur :</strong> GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis (GitHub Pages).
+              </li>
+              <li>
+                <strong>Données personnelles :</strong> aucun cookie publicitaire, aucun traceur analytique et aucune donnée personnelle collectée ; seule la préférence de thème clair/sombre est enregistrée localement dans votre navigateur (<code>localStorage</code>).
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
   `;
 }

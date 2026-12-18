@@ -147,16 +147,15 @@ async function boot(): Promise<void> {
     <footer class="site-footer">
       <div class="footer-inner">
         <p class="footer-note">
-          Audit éditorial et territorial du magazine <em>Loire-Atlantique</em> (${escapeHtml(meta.issueRange)}, ${escapeHtml(meta.period)}). Base géolocalisation : ${fmtInt(meta.geoArticleCount)} articles (19 numéros issus des archives structurées officielles DAISY-texte, n° 181 extrait du PDF officiel 48 pages). Base éditoriale : ${fmtInt(meta.editorialEntryCount)} entrées couvrant ${fmtPages(meta.totalPages)} pages.
+          Projet académique indépendant (EDNA · Media Design Lab) — site non officiel du Département de Loire-Atlantique. Audit éditorial et territorial du magazine <em>Loire-Atlantique</em> (${escapeHtml(meta.issueRange)}, ${escapeHtml(meta.period)}) : ${fmtInt(meta.geoArticleCount)} articles analysés et ${fmtInt(meta.editorialEntryCount)} entrées sur ${fmtPages(meta.totalPages)} pages.
         </p>
         <div class="footer-links">
-          <a class="footer-link" href="#methodologie" data-nav-view="methodologie">Méthodologie et sources</a>
-          <a class="footer-link" href="${escapeHtml(meta.mapPrototypeUrl)}" target="_blank" rel="noopener noreferrer">
-            Carte prototype en ligne
-          </a>
+          <a class="footer-link" href="#methodologie" data-nav-view="methodologie">Méthodologie &amp; mentions légales</a>
+          <a class="footer-link" href="https://github.com/Ayymer/audit-magazine-loire-atlantique" target="_blank" rel="noopener noreferrer">Code source (GitHub · MIT)</a>
+          <a class="footer-link" href="https://ayymer.github.io/carte-magazine-loire-atlantique/" target="_blank" rel="noopener noreferrer">Prototype carte</a>
         </div>
         <p class="footer-credits">
-          Réalisation, audit et restitution : <a class="footer-link" href="https://aymericfremont.com" target="_blank" rel="noopener noreferrer">Aymeric Fremont</a> · Projet mené dans le cadre de l'<a class="footer-link" href="https://www.lecolededesign.com/" target="_blank" rel="noopener noreferrer">École de design Nantes Atlantique</a>. Contenu du magazine <em>Loire-Atlantique</em> : droits réservés à ses auteurs et éditeurs.
+          Réalisation, audit et développement : <a class="footer-link" href="https://aymericfremont.com" target="_blank" rel="noopener noreferrer">Aymeric Fremont</a> · Cadre pédagogique : <a class="footer-link" href="https://www.lecolededesign.com/" target="_blank" rel="noopener noreferrer">EDNA</a> · <a class="footer-link" href="https://design.how/systems/lime" target="_blank" rel="noopener noreferrer">Design system Lime</a> · Contenus du magazine <em>Loire-Atlantique</em> : droits réservés au Département de Loire-Atlantique.
         </p>
       </div>
     </footer>

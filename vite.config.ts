@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: '/audit-magazine-loire-atlantique/',
+  base: './',
   build: {
     outDir: 'dist',
     sourcemap: false,

@@ -1674,6 +1674,32 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+.method-list a,
+.callout-text a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.method-list a:hover,
+.callout-text a:hover {
+  color: var(--fg-2);
+}
+
+.legal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.legal-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
 .source-links-row {
   display: inline-flex;
   flex-wrap: wrap;

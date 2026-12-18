@@ -54,17 +54,17 @@ npm run build
 - **Système de design :** [Lime](https://design.how/systems/lime) ([github.com/arla6ka/design.how](https://github.com/arla6ka/design.how))
 - **Archives du magazine *Loire-Atlantique* :** numéros `#176` à `#195` publiés par le Département de Loire-Atlantique — [tous les magazines Loire-Atlantique](https://www.loire-atlantique.fr/44/nos-magazines/tous-les-magazines-loire-atlantique/c_1340623) (archives structurées DAISY-texte et éditions PDF officielles)
 - **Populations communales :** **INSEE — populations légales 2023** (décret de décembre 2025 en vigueur au 1er janvier 2026, via `geo.api.gouv.fr`)
-- **Contours administratifs des 207 communes :** **IGN / Etalab — Admin Express** (consulté en décembre 2026)
+- **Contours administratifs des 207 communes :** **IGN / Etalab — Admin Express COG 2026** (millésime au 1er janvier 2026, via `geo.api.gouv.fr`)
 
 ## Licences & confidentialité
 
 Ce dépôt distingue **3 niveaux de licences** :
 
 1. **Code source et outillage applicatif :** [Licence MIT](./LICENSE) (`Copyright (c) 2026 Aymeric Fremont`).
-2. **Indicateurs et agrégations d'audit (`exports/*.csv`, `public/data/audit-data.json`) et données publiques réutilisées :** [Licence Ouverte / Open Licence 2.0 (Etalab)](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0). Cette licence couvre nos propres métriques et agrégations structurées ainsi que les jeux publics réutilisés (**INSEE — populations légales 2023, décret de décembre 2025 en vigueur au 1er janvier 2026** ; **IGN / Etalab — Admin Express, consulté en décembre 2026**), **à l'exclusion expresse des titres, extraits et contenus éditoriaux du magazine *Loire-Atlantique***.
+2. **Indicateurs et agrégations d'audit (`exports/*.csv`, `public/data/audit-data.json`) et données publiques réutilisées :** [Licence Ouverte / Open Licence 2.0 (Etalab)](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0). Cette licence couvre nos propres métriques et agrégations structurées ainsi que les jeux publics réutilisés (**INSEE — populations légales 2023, décret de décembre 2025 en vigueur au 1er janvier 2026** ; **IGN / Etalab — Admin Express COG 2026, millésime au 1er janvier 2026**), **à l'exclusion expresse des titres, extraits et contenus éditoriaux du magazine *Loire-Atlantique***.
 3. **Contenus du magazine *Loire-Atlantique* :** **droits réservés**. Les textes, titres, extraits, photographies et maquettes des numéros `#176` à `#195` demeurent la propriété exclusive du **Département de Loire-Atlantique**, de ses journalistes et de ses photographes ; ils ne sont référencés ici qu'à des fins d'analyse éditoriale et de recherche académique, avec liens directs vers les archives officielles.
 
 **Confidentialité (RGPD) & contact :**
 - **Aucun traceur analytique ni cookie publicitaire côté application** ; seule la préférence clair/sombre est stockée localement dans le navigateur (`localStorage`).
-- **Données techniques standards :** l'hébergeur **GitHub Pages** (GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis) journalise les adresses IP à des fins de sécurité et de routage, et les polices sont chargées depuis **Google Fonts** (`fonts.googleapis.com` / `fonts.gstatic.com`).
+- **Données techniques standards :** l'hébergeur **GitHub Pages** (GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis) journalise les adresses IP à des fins de sécurité, et les polices sont chargées depuis **Google Fonts** (`fonts.googleapis.com` / `fonts.gstatic.com`).
 - **Contact / demande de rectification ou de retrait :** via [aymericfremont.com](https://aymericfremont.com).

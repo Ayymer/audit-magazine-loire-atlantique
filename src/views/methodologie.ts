@@ -434,7 +434,7 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
           <h4 class="callout-title">Licences (3 niveaux distincts)</h4>
           <ul class="method-list">
             <li>
-              <strong>Code source :</strong> <span class="badge badge-neutral">Licence MIT</span> (open source) — dépôt public <a href="https://github.com/Ayymer/audit-magazine-loire-atlantique" target="_blank" rel="noopener noreferrer">github.com/Ayymer/audit-magazine-loire-atlantique</a>.
+              <strong>Code source :</strong> <span class="badge badge-neutral">Licence MIT</span> (open source) — dépôt public <a href="https://github.com/Ayymer/observatoire-magazine-loire-atlantique" target="_blank" rel="noopener noreferrer">github.com/Ayymer/observatoire-magazine-loire-atlantique</a>.
             </li>
             <li>
               <strong>Indicateurs et agrégations d'audit (CSV / JSON) et données publiques réutilisées :</strong> <span class="badge badge-neutral">Licence Ouverte 2.0</span> (<a href="https://www.data.gouv.fr/pages/legal/licences/etalab-2-0" target="_blank" rel="noopener noreferrer">Licence Ouverte / Open Licence 2.0 — Etalab</a>). Cette licence couvre nos propres métriques et agrégations d'audit ainsi que les jeux de données publics réutilisés (<strong>INSEE — populations légales 2023, décret de décembre 2025 en vigueur au 1er janvier 2026</strong> ; <strong>IGN / Etalab — Admin Express COG 2026, millésime au 1er janvier 2026</strong>, pour les contours des ${fmtInt(meta.communesTotal)} communes), <strong>à l'exclusion expresse des titres, extraits et contenus éditoriaux du magazine <em>Loire-Atlantique</em></strong>.

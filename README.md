@@ -1,4 +1,4 @@
-# Observatoire du magazine *Loire-Atlantique* (`#176` à `#195`)
+# Observatoire éditorial et territorial du magazine *Loire-Atlantique* (`#176` à `#195`)
 
 Observatoire éditorial et territorial de 4 années complètes du magazine bimestriel *Loire-Atlantique* (20 numéros, 960 pages), restituant la couverture des 207 communes et la structure des formats, rubriques et thématiques.
 

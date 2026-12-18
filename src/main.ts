@@ -151,7 +151,7 @@ async function boot(): Promise<void> {
         </p>
         <div class="footer-links">
           <a class="footer-link" href="#methodologie" data-nav-view="methodologie">Méthodologie &amp; mentions légales</a>
-          <a class="footer-link" href="https://github.com/Ayymer/audit-magazine-loire-atlantique" target="_blank" rel="noopener noreferrer">Code source (GitHub · MIT)</a>
+          <a class="footer-link" href="https://github.com/Ayymer/observatoire-magazine-loire-atlantique" target="_blank" rel="noopener noreferrer">Code source (GitHub · MIT)</a>
           <a class="footer-link" href="https://ayymer.github.io/carte-magazine-loire-atlantique/" target="_blank" rel="noopener noreferrer">Prototype carte</a>
         </div>
         <p class="footer-credits">

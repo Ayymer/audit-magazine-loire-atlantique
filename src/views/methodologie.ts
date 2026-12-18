@@ -437,10 +437,10 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
               <strong>Code source :</strong> <span class="badge badge-neutral">Licence MIT</span> (open source) — dépôt public <a href="https://github.com/Ayymer/audit-magazine-loire-atlantique" target="_blank" rel="noopener noreferrer">github.com/Ayymer/audit-magazine-loire-atlantique</a>.
             </li>
             <li>
-              <strong>Données structurées d'audit (CSV / JSON) et données publiques réutilisées :</strong> <span class="badge badge-neutral">Licence Ouverte 2.0</span> (Etalab), s'appuyant sur les populations légales <strong>INSEE 2023</strong> (Licence Ouverte 2.0) et les contours administratifs des ${fmtInt(meta.communesTotal)} communes <strong>IGN / Etalab — Admin Express</strong> (Licence Ouverte 2.0).
+              <strong>Indicateurs et agrégations d'audit (CSV / JSON) et données publiques réutilisées :</strong> <span class="badge badge-neutral">Licence Ouverte 2.0</span> (<a href="https://www.data.gouv.fr/pages/legal/licences/etalab-2-0" target="_blank" rel="noopener noreferrer">Licence Ouverte / Open Licence 2.0 — Etalab</a>). Cette licence couvre nos propres métriques et agrégations d'audit ainsi que les jeux de données publics réutilisés (<strong>INSEE — populations légales 2023, décret de décembre 2025 en vigueur au 1er janvier 2026</strong> ; <strong>IGN / Etalab — Admin Express, consulté en décembre 2026</strong>, pour les contours des ${fmtInt(meta.communesTotal)} communes), <strong>à l'exclusion expresse des titres, extraits et contenus éditoriaux du magazine <em>Loire-Atlantique</em></strong>.
             </li>
             <li>
-              <strong>Contenus du magazine <em>Loire-Atlantique</em> :</strong> <span class="badge badge-neutral">Droits réservés</span> — les textes, titres, photographies et maquettes des numéros ${escapeHtml(meta.issueRange)} restent la propriété exclusive du <strong>Département de Loire-Atlantique</strong>, de ses journalistes et de ses photographes. Ils sont référencés exclusivement à des fins d'analyse éditoriale et de recherche, avec liens directs vers les archives officielles.
+              <strong>Contenus du magazine <em>Loire-Atlantique</em> :</strong> <span class="badge badge-neutral">Droits réservés</span> — les textes, titres, extraits, photographies et maquettes des numéros ${escapeHtml(meta.issueRange)} restent la propriété exclusive du <strong>Département de Loire-Atlantique</strong>, de ses journalistes et de ses photographes. Ils sont référencés exclusivement à des fins d'analyse éditoriale et de recherche, avec liens directs vers les archives officielles.
             </li>
           </ul>
         </div>
@@ -468,13 +468,16 @@ export function renderMethodologieView(container: HTMLElement, data: AuditData):
             <h4 class="callout-title">Mentions légales (LCEN) &amp; confidentialité (RGPD)</h4>
             <ul class="method-list">
               <li>
-                <strong>Éditeur :</strong> Aymeric Fremont (<a href="https://aymericfremont.com" target="_blank" rel="noopener noreferrer">aymericfremont.com</a>).
+                <strong>Éditeur &amp; contact :</strong> Aymeric Fremont (<a href="https://aymericfremont.com" target="_blank" rel="noopener noreferrer">aymericfremont.com</a>) — pour toute question, demande de rectification ou demande de retrait de contenu, contact via <a href="https://aymericfremont.com" target="_blank" rel="noopener noreferrer">aymericfremont.com</a>.
               </li>
               <li>
                 <strong>Hébergeur :</strong> GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis (GitHub Pages).
               </li>
               <li>
-                <strong>Données personnelles :</strong> aucun cookie publicitaire, aucun traceur analytique et aucune donnée personnelle collectée ; seule la préférence de thème clair/sombre est enregistrée localement dans votre navigateur (<code>localStorage</code>).
+                <strong>Confidentialité &amp; cookies :</strong> aucun traceur analytique ni cookie publicitaire côté application ; seule la préférence clair/sombre est stockée localement dans votre navigateur (<code>localStorage</code>).
+              </li>
+              <li>
+                <strong>Données techniques standards :</strong> l'hébergeur <strong>GitHub Pages</strong> (GitHub Inc.) journalise les adresses IP à des fins de sécurité et de routage, et les polices sont chargées depuis <strong>Google Fonts</strong> (<code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>).
               </li>
             </ul>
           </div>
